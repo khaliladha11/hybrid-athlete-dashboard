@@ -130,6 +130,8 @@ Catatan tambahan per sesi: `lebih-berat` bila rencana easy tapi aktivitas tergol
 
 ### 4.10 Hari H & saran lama program (0.13.3)
 
+> Sejak 1.4.0 program dibuat lewat wizard "Buat program" dan hanya satu yang aktif: lihat [PROGRAM-SETUP.md](PROGRAM-SETUP.md). Aturan di bagian ini tetap dipakai wizard (langkah 4 Target).
+
 Atlet memilih **tanggal mulai** dan **Hari H**; panjang program = jumlah minggu di antaranya (berbasis Senin, dari minggu mulai sampai minggu yang berisi Hari H, inklusif). Hari H boleh hari apa saja: sesi lomba di hari itu, dan sesi lain di minggu lomba hanya yang jatuh sebelum Hari H. Saran tidak pernah memblokir (PRD §3); hanya batas teknis yang membuat program tidak bisa disusun.
 
 **A. Tabel rekomendasi umum** (bukan bukti klinis):

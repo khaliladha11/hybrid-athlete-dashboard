@@ -1,6 +1,6 @@
 # Spesifikasi 1.4 Setup program, satu program aktif, laporan program
 
-> Status: **spesifikasi 2026-12-02, belum dibuat.** Target rilis **1.4.0** (minor berikutnya setelah 1.3.1). Simpan di `docs/PROGRAM-SETUP.md`.
+> Status: **spesifikasi 2026-12-02; wizard, satu program aktif, sinkron & migrasi dibuat 2026-12-03 di branch `feat/1.4-program-setup` (belum rilis).** Laporan program (§4.3) belum dibuat. Target rilis **1.4.0**. Catatan implementasi di §12.
 > Bergantung pada 0.13 ([PROGRAM-HIDUP.md](PROGRAM-HIDUP.md): Hari H & saran lama program 0.13.3, prediksi 0.13.2), model mingguan fleksibel 0.14.3, jadwal ST 0.14 ([STRENGTH-HIDUP.md](STRENGTH-HIDUP.md)), sinkron 0.12 ([SYNC.md](SYNC.md)) dan pipeline kartu PNG 1.1.0/1.3.0. Kalau ada yang bertentangan dengan PRD §3, PRD yang menang. Desain mengikuti [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 > Sumber konsep: alur "Smart Training Plan" dan "Plan report" di Huawei Health (acuan pemilik, **hanya konsep**). Artwork, teks, nama fase, dan ikonnya tidak disalin.
 
@@ -231,3 +231,32 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 | Q2 | Kalori: field aktivitas intervals.icu perlu dipastikan dari API (jangan menebak) | Bila tidak tersedia atau kosong untuk sebagian besar aktivitas, baris kalori tidak dibuat |
 | Q3 | Kelengkapan: minggu nonaktif dan sesi `dilewati` | Bawaan seperti §4.3. Alternatif A: `dilewati` keluar dari penyebut, sama dengan tren kepatuhan Insight (0.15.1). Alternatif B: bobot menit (long run lebih berat dari easy). Rekomendasi: bawaan + rincian dilewati di bawah bar, karena paling mudah dijelaskan. **Disetujui 2026-12-03:** rumus bawaan, minggu jeda keluar dari penyebut, rincian dilewati di bawah bar |
 | Q4 | Jam start & zona waktu acara di luar WIB | Hanya untuk tampilan dan hitung mundur; minggu program tetap WIB |
+
+## 12. Catatan implementasi (2026-12-03)
+
+**Sudah dibuat** (belum rilis, tanpa kenaikan versi):
+
+| Bagian | Kode |
+| --- | --- |
+| Status & satu program aktif (P2): `aktif`, `nonaktif`, `selesai` (turunan: Hari H lewat atau `endedAt`), `diarsipkan`; aktifkan = tukar dengan program utama, jeda dicatat di `pauses` | `lib/program/status.ts` |
+| Hari disarankan (P6, P7): pemetaan setelah `buildProgram`, bawaan identik dengan jadwal lama | `lib/program/day-prefs.ts` |
+| Wizard: langkah, validasi, draf berversi di `hybrid-athlete.program-draft`, jarak custom (Q1) | `lib/program/wizard.ts`, `wizard-view.ts` |
+| Penilaian langkah 5 dari aturan lama | `lib/program/assessment.ts` |
+| Program nonaktif = tanpa program di Profil, Gita, generator, kalender, Insight, "Kirim minggu ini"; riwayat tampil sampai tanggal jeda | `lib/program/consumer.ts`, `use-program-plan.ts`, `use-active-program.ts` |
+| Sinkron: `others` per id, akar yang kalah dipindah ke `others` sebagai nonaktif, notice di perangkat yang kalah | `lib/sync/merge.ts`, `lib/sync/client.ts` ([SYNC.md](SYNC.md)) |
+| Skema data v2 (`status` + `days`), ekspor tetap v7 | `lib/migrations/schema.ts` |
+| UI: `/program/baru` layar penuh tanpa tab, grafik ringkasan SVG sendiri dengan "Lihat tabel", daftar program dengan aksi & konfirmasi | `app/program/baru/`, `components/program/wizard/`, `PlanOverviewChart.tsx`, `ProgramList.tsx` |
+| Kalori aktivitas dari `calories` intervals.icu (Q2), disimpan bila > 0; belum ditampilkan | `lib/intervals/normalize.ts` |
+
+**Keputusan implementasi:**
+- Program utama tetap di akar `hybrid-athlete.program`; program lain di `others`. Parser, sinkron per bagian, dan ekspor v7 lama tetap berlaku. Arsip 0.13.3 (`archived`) tampil sebagai diarsipkan dan hanya bisa diduplikat.
+- TargetForm di halaman Program kini hanya mengubah target waktu program aktif. Mengganti jarak, Hari H, atau hari memakai "Susun ulang" (wizard dengan isian program itu; program lama diarsipkan saat program baru dibuat).
+- Long run awal program yang dibuat lewat wizard memakai kondisi yang dibekukan di `baseline` saat dibuat, supaya penilaian wizard dan halaman Program sama.
+
+**Belum dibuat / batasan:**
+- Laporan program (§4.3), termasuk kelengkapan % di baris daftar.
+- Carousel fase di ringkasan; fase tampil sebagai daftar dan pita grafik.
+- Teks catatan ST di kartu program masih menyebut Senin/Rabu walau hari ST dipilih lain (sesinya sudah pindah).
+- Program jarak custom: sesi lomba memakai label dan km templat jarak standar; perkiraan dan target memakai jarak sebenarnya.
+- Teks tur halaman Program (`lib/tour.ts`) belum menyebut wizard.
+- Dokumen GUIDE dan README menyusul saat rilis.

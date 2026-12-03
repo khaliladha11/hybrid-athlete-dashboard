@@ -4,6 +4,19 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Ditambahkan
+- Wizard "Buat program" di `/program/baru` ([PROGRAM-SETUP.md](docs/PROGRAM-SETUP.md)): enam langkah layar penuh (acara, kondisi saat ini dari data, hari lari/long run/ST/mulai, target dengan saran Hari H, penilaian, ringkasan). Draf tersimpan di perangkat dan ditawarkan untuk dilanjutkan. Jarak custom 2 sampai 43 km memakai rencana jarak standar terdekat ke atas.
+- Hari disarankan dari wizard. Pilihan bawaan menghasilkan jadwal yang sama dengan sebelumnya.
+- Grafik ringkasan rencana (km mingguan, long run, pita fase, "Kamu di sini", Hari H) dengan "Lihat tabel", di wizard dan halaman Program.
+- Daftar program: Aktif, Nonaktif, Selesai & arsip, dengan Aktifkan, Nonaktifkan, Susun ulang, Duplikat dengan tanggal baru, dan Arsipkan (dengan konfirmasi).
+- Kalori aktivitas dari intervals.icu disimpan bila ada (belum ditampilkan).
+
+### Diubah
+- Tepat satu program aktif. Program yang dinonaktifkan tidak memengaruhi Profil, Gita, generator, kalender, Insight, atau "Kirim minggu ini"; riwayatnya tetap sampai tanggal jeda.
+- Sinkron: bila dua perangkat mengaktifkan program berbeda, aktivasi yang tersimpan belakangan menang dan perangkat lain menampilkan pemberitahuan di Program.
+- Kartu target di Program kini hanya mengubah target waktu. Mengganti jarak, Hari H, atau hari lewat "Susun ulang".
+- Versi skema data 2 (status program dan hari disarankan). Cadangan versi 7 lama tetap bisa diimpor.
+
 ## [1.3.2] · 2026-12-03 · Perbaikan pemilih Hari H
 
 ### Diperbaiki

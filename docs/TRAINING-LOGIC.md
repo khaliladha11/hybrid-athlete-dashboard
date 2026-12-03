@@ -370,6 +370,32 @@ Referensi rekomendasi umum (label "rekomendasi praktisi" di [REFERENCES.md](REFE
 - Panduan Pfitzinger tentang 8–12 minggu di antara maraton (sebagaimana dikutip): https://www.chiacharge.co.uk/blogs/news/how-long-should-you-rest-between-marathons
 - Active.com, program 5K menengah 7 minggu: https://www.active.com/running/articles/intermediate-5k-training-plan-7-weeks
 
+### Hari disarankan & penilaian wizard (1.4.0)
+
+Kode: [`lib/program/day-prefs.ts`](../lib/program/day-prefs.ts), [`lib/program/assessment.ts`](../lib/program/assessment.ts). Spesifikasi: [PROGRAM-SETUP.md](PROGRAM-SETUP.md) §4.1. Keduanya **pemetaan dari aturan yang ada**, bukan aturan latihan baru: `buildProgram` tetap menyusun isi, jarak, dan fase yang sama.
+
+| Aturan | Detail |
+| --- | --- |
+| Hari lari | Minimal 3 untuk semua jarak (quality, easy, long). 4 hari atau lebih = 4 lari per minggu (tambah recovery) |
+| Long run | Harus salah satu hari lari |
+| Quality | Hari lari paling awal dalam minggu yang berjarak ≥ 2 hari (≥ 48 jam) dari long run di kedua arah. Tanpa kandidat: jarak terbesar, dengan peringatan |
+| Recovery (4 lari) | Sehari setelah long run bila dipilih, selain itu hari tersisa paling akhir |
+| Easy | Hari tersisa paling awal. Minggu lomba: sehari sebelum hari easy, seperti jadwal lama |
+| ST | Lower di hari strength pertama, Upper di hari kedua; tanpa pilihan Senin & Rabu. Aturan fase ST (jarak ke Hari H) memakai tanggal hari pilihan |
+| Peringatan lunak | Quality < 48 jam dari long run; ST sehari sebelum long run atau quality. Tidak memblokir |
+| Bawaan | Quality Selasa, easy Kamis, recovery Jumat, long run Minggu, ST Senin & Rabu: identik dengan jadwal sebelum 1.4.0 (id sesi tidak berubah) |
+| Minggu lomba | Hanya sesi yang jatuh sebelum Hari H, ditambah sesi lomba |
+
+Di model mingguan 0.14.3 hari ini hanya **hari disarankan**; kepatuhan tetap dicocokkan per minggu kalender.
+
+**Penilaian (langkah 5)** hanya menampilkan baris yang dipicu aturan 0.13.3:
+- **Daya tahan:** minimum dari data long run (B) lebih besar dari minimum tabel, atau long run terjauh 30 hari di bawah long run awal program.
+- **Volume easy:** syarat kesiapan HM/FM (D) tidak terpenuhi.
+- **Kualitas:** VDOT target lebih tinggi dari VDOT perkiraan sekarang (G, informasi saja).
+- Urutan: peringatan (daya tahan, volume) menurut selisih relatif terbesar, lalu kualitas. "Sesi yang ditekankan" = porsi km rencana per jenis sesi lari, tiga teratas.
+
+**Jarak custom (2 sampai 43 km):** templat jarak standar terdekat ke atas (≤ 5 → 5K, ≤ 10 → 10K, ≤ 21,1 → HM, lainnya FM). Perkiraan dan target memakai jarak sebenarnya lewat invers VDOT yang sama.
+
 ### Perkiraan waktu lomba (0.13.2)
 
 Kode: [`lib/program/prediction.ts`](../lib/program/prediction.ts), invers di [`lib/run-zones.ts`](../lib/run-zones.ts). Spesifikasi: [PROGRAM-HIDUP.md](PROGRAM-HIDUP.md) §4.6, D1.

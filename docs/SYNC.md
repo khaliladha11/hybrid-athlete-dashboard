@@ -54,7 +54,7 @@ Payload memakai bagian-bagian format ekspor v3, dipisah menjadi **dokumen per ba
 | --- | --- | --- |
 | `profile` | nama, target, blok | Seluruh bagian, versi terbaru menang |
 | `settings` | kondisi, zona, alat, gerakan, titik tambat | Per sub-bagian (kondisi, zona, alat, gerakan) |
-| `program` | program target aktif | Seluruh bagian |
+| `program` | program utama (aktif) + `others` (nonaktif/diarsipkan, 1.4.0) | Akar: seluruh bagian, perangkat yang mengubah menang; override per `sessionId`; `others` per id (`updatedAt` terbaru). Lihat "Satu program aktif (1.4.0)" |
 | `preferences` | tema, blok mingguan | Per kunci |
 | `onboarding` | status langkah, disclaimer | Gabung: langkah selesai = gabungan; `termsVersion` = maksimum |
 | `log` | entri sesi ST | **Per entri**: gabungan berdasarkan `id`, hapus memakai tombstone |
@@ -177,3 +177,15 @@ Diuji otomatis di `__tests__/recovery.test.ts` (data fiktif). Checklist manual d
 - **Versi server lebih tinggi** (deploy dimundurkan ke versi lama): GET menjawab `{ enabled: true, blocked: "schema-newer" }`, POST 409. Perangkat tidak mengirim apa pun dan Setting › Sinkron & keamanan meminta deploy diperbarui. Data di server dan di perangkat tidak berubah.
 - Perangkat memigrasi datanya sendiri dengan migrasi yang sama (snapshot `hybrid-athlete.pre-migration`, bisa diunduh di Setting › Data & cadangan) dan tidak memicu sinkron karena itu; parser sinkron menerima bentuk lama.
 - **Sejak 1.0.0-rc.1**, `settings` juga membawa `hrZones`, `strengthRpe`, dan `watchBrand` (0.17), digabung per kunci seperti setting lain.
+
+## Satu program aktif (1.4.0)
+
+Spesifikasi: [PROGRAM-SETUP.md](PROGRAM-SETUP.md) §4.2. Kode: `mergeProgram` di `lib/sync/merge.ts`, `switchNotice` di `lib/program/status.ts`.
+
+- Hanya program utama (akar bagian `program`) yang boleh `aktif`. Program lain ada di `others`.
+- **Aktivasi yang tersimpan belakangan di server menang.** Ini aturan dirty yang sudah ada: perangkat yang mengubah program menulis setelah membaca `rev` server, jadi akarnya menang. Jam perangkat tidak dipakai.
+- Akar yang kalah tidak hilang: bila id-nya berbeda, program itu pindah ke `others` sebagai **nonaktif** dengan jeda mulai tanggal aktivasi pemenang. Override sesinya ikut ke program pemiliknya.
+- `others` digabung per id: `updatedAt` terbaru menang, override per sesi.
+- **Notice di perangkat yang kalah:** saat menerapkan data server, perangkat membandingkan program aktif sebelum dan sesudah. Bila program yang aktif di perangkat ini menjadi nonaktif karena program lain diaktifkan, pemberitahuan disimpan sekali di `hybrid-athlete.program-switch-notice` (hanya di perangkat, tidak disinkron) dan tampil di Program sampai ditutup.
+- Arsip lama 0.13.3 (`archived`) tetap digabung seperti sebelumnya.
+- Versi skema data 2: migrasi menambah `status` dan `days` bawaan ke program lama (idempoten).
