@@ -83,10 +83,11 @@ export function InsightView({
   const marks = useMemo(() => {
     const buckets = weekBuckets(today, weeks);
     return {
-      cutback: plan.saved ? cutbackStarts(plan.program) : [],
+      // Program tidak aktif (1.4.0) seperti tanpa program: tanpa penanda cutback.
+      cutback: plan.status === "aktif" || plan.status === "selesai" ? cutbackStarts(plan.program) : [],
       deload: blockOn ? deloadStarts(buckets, profile.training?.blockStart, profile.training?.blockWeeks) : [],
     };
-  }, [today, weeks, plan.saved, plan.program, blockOn, profile.training?.blockStart, profile.training?.blockWeeks]);
+  }, [today, weeks, plan.status, plan.program, blockOn, profile.training?.blockStart, profile.training?.blockWeeks]);
   const rows = useMemo(() => runWeeks(acts, today, weeks, marks), [acts, today, weeks, marks]);
   const goal = plan.active ? goalVdot(plan.program) : undefined;
 

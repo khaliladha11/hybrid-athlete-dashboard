@@ -31,6 +31,7 @@ import {
   type StrengthWorkout,
 } from "@/lib/generator";
 import type { StrengthPrefill } from "@/lib/program/to-generator";
+import { useLivePrefill } from "@/lib/program/use-active-program";
 import { applyPhaseRule, stPhaseLabel, ST_PHASE_RULES } from "@/lib/program/st-phase";
 import { withStSessions, type Advice, type TodayDone } from "@/lib/coach";
 import { todayWib } from "@/lib/date";
@@ -81,7 +82,7 @@ function restLabel(sec: number, seconds: (n: number) => string) {
 export function StrengthGenerator({
   advice: serverAdvice,
   initialSeed,
-  prefill,
+  prefill: linkPrefill,
   todayDone,
 }: {
   advice: Advice[];
@@ -103,9 +104,18 @@ export function StrengthGenerator({
   const [activeRaw, setActiveRaw] = useStoredString(PREF_KEYS.activeWorkout, "");
   const [stNote] = useStoredString(PREF_KEYS.stCalendarNote, "");
   const active = useMemo(() => parseActiveWorkout(activeRaw), [activeRaw]);
+  // Program sumber tidak aktif lagi (1.4.0): isian program diabaikan, generator dibuka seperti biasa.
+  const prefill = useLivePrefill(linkPrefill);
+  const stalePrefill = !!linkPrefill && !prefill;
   const [type, setType] = useState<StrengthType>(prefill?.type ?? "fullBody");
   const [duration, setDuration] = useState<Duration>(prefill?.duration ?? 45);
   const [difficulty, setDifficulty] = useState<Difficulty>(prefill?.difficulty ?? "moderate");
+  useEffect(() => {
+    if (!stalePrefill) return;
+    setType("fullBody");
+    setDuration(45);
+    setDifficulty("moderate");
+  }, [stalePrefill]);
   const fromPlan = !!prefill && type === prefill.type && duration === prefill.duration && difficulty === prefill.difficulty;
   // ST mengikuti fase program (0.14.1) selama isian dari program tidak diubah.
   const phaseRule = fromPlan && prefill?.phase ? ST_PHASE_RULES[prefill.phase] : undefined;

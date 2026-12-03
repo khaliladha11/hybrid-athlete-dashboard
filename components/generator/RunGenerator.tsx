@@ -33,6 +33,7 @@ import { suggestFor, withStSessions, type Advice, type PlanToday, type TodayDone
 import { todayWib } from "@/lib/date";
 import { useStSessions } from "@/lib/st-session-store";
 import type { RunPrefill } from "@/lib/program/to-generator";
+import { useLivePrefill } from "@/lib/program/use-active-program";
 import { parseRange } from "@/lib/run-zones";
 import { useBlockContext, useBlockMode, useResolvedProfile } from "@/lib/settings-store";
 import { SendToWatch } from "@/components/intervals/SendToWatch";
@@ -63,7 +64,7 @@ export function RunGenerator({
   advice: serverAdvice,
   cadenceSpm,
   initialSeed,
-  prefill,
+  prefill: linkPrefill,
   todayDone,
 }: {
   advice: Advice[];
@@ -84,8 +85,16 @@ export function RunGenerator({
     () => withCheckin(withStSessions(serverAdvice, { sessions: stSessions, today: todayWib(), done: todayDone, current: "run", locale }), filledCheckin(checkins, todayWib()), locale),
     [serverAdvice, stSessions, todayDone, checkins, locale],
   );
+  // Program sumber tidak aktif lagi (1.4.0): isian program diabaikan, generator dibuka seperti biasa.
+  const prefill = useLivePrefill(linkPrefill);
+  const stalePrefill = !!linkPrefill && !prefill;
   const [duration, setDuration] = useState<Duration>(prefill?.duration ?? 45);
   const [difficulty, setDifficulty] = useState<Difficulty>(prefill?.difficulty ?? "easy");
+  useEffect(() => {
+    if (!stalePrefill) return;
+    setDuration(45);
+    setDifficulty("easy");
+  }, [stalePrefill]);
   const [seed, setSeed] = useState(initialSeed);
   // Offline (0.16): workout terakhir muncul lagi saat halaman dibuka tanpa sinyal; online tidak berubah.
   useEffect(() => {
