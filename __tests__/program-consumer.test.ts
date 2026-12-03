@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram, parseGoal } from "@/lib/program";
 import { profile } from "@/lib/profile";
-import { buildPlan, historyCutoff, prefillLive, programOfSession, visibleSessions } from "@/lib/program/consumer";
+import { buildPlan, historyCutoff, type PlanSource, prefillLive, programOfSession, visibleSessions } from "@/lib/program/consumer";
 import { planSessions } from "@/lib/program/sessions";
 import { activeProgramId, activate, addProgram, deactivate, archive, statusOf } from "@/lib/program/status";
 import { programIdOf, type ProgramSettings } from "@/lib/program/settings";
@@ -24,7 +24,7 @@ const ok = <T extends { ok: boolean }>(r: T) => {
   if (!r.ok) throw new Error("refused");
   return (r as unknown as { settings: ProgramSettings }).settings;
 };
-const plan = (s: ProgramSettings) => buildPlan({ ...s, id: programIdOf(s) }, 10, profile, "id")!;
+const plan = (s: Omit<PlanSource, "id"> & { id?: string }) => buildPlan({ ...s, id: programIdOf(s) }, 10, profile, "id")!;
 
 describe("buildPlan", () => {
   it("tanpa hari pilihan identik dengan alur lama", () => {
@@ -79,7 +79,7 @@ describe("program tidak aktif = tanpa program", () => {
   it("tidak pernah aktif: tanpa riwayat; diarsipkan: riwayat sampai arsip; selesai: riwayat penuh", () => {
     const s = addProgram(base(), own("b", { raceDate: "2026-09-27" }), { makeActive: false, today: TODAY, now: NOW });
     const b = s.others![0];
-    expect(visibleSessions(plan({ ...b, archived: [] } as ProgramSettings).sessions, b, TODAY)).toEqual([]);
+    expect(visibleSessions(plan(b).sessions, b, TODAY)).toEqual([]);
     const ar = ok(archive(ok(deactivate(base(), TODAY, NOW)), "a", TODAY, NOW));
     expect(historyCutoff(ar, TODAY)).toBe(TODAY);
     const done = base();
