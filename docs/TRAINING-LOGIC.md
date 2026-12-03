@@ -396,6 +396,35 @@ Di model mingguan 0.14.3 hari ini hanya **hari disarankan**; kepatuhan tetap dic
 
 **Jarak custom (2 sampai 43 km):** templat jarak standar terdekat ke atas (≤ 5 → 5K, ≤ 10 → 10K, ≤ 21,1 → HM, lainnya FM). Perkiraan dan target memakai jarak sebenarnya lewat invers VDOT yang sama.
 
+### Laporan program (1.4.0)
+
+Kode: [`lib/program/report.ts`](../lib/program/report.ts), [`lib/program/recap.ts`](../lib/program/recap.ts). Spesifikasi: [PROGRAM-SETUP.md](PROGRAM-SETUP.md) §4.3 (Q3 disetujui pemilik 2026-12-03). Hanya merangkum data, bukan aturan latihan baru: status sesi tetap dari kepatuhan mingguan 0.14.3.
+
+**Kelengkapan %**
+
+| Aturan | Detail |
+| --- | --- |
+| Pembilang | terpenuhi × 1 + sebagian × 0,5 |
+| Penyebut | semua sesi rencana di minggu yang sudah lewat + sesi minggu berjalan yang sudah berstatus (terpenuhi, sebagian, dilewati). `belum` di minggu berjalan tidak dihitung |
+| Dilewati | ikut penyebut (berbeda dari tren kepatuhan Insight 0.15.1, yang mengeluarkannya). Rinciannya tampil di bawah bar |
+| Jeda | sesi yang tanggal rencananya jatuh di `pauses` keluar dari pembilang dan penyebut. Minggu yang seluruhnya dijeda tampil `Jeda` |
+| Tanpa data | sesi sebelum tanggal awal data yang diambil (batas 200 hari) keluar dari hitungan; minggunya tampil `Tanpa data` |
+| Penyebut 0 | kelengkapan `·` (mis. hari pertama), bukan 0% |
+| Akhir laporan | arsip 0.13.3: `endedAt`. Lainnya: Hari H atau `endedAt` (mana yang lebih dulu). Status tersimpan bukan aktif: berhenti di awal jeda terakhir; program yang tidak pernah aktif tidak punya riwayat |
+| Rekap dibekukan | program selesai/diarsipkan yang datanya lengkap (data mencakup tanggal mulai) disimpan sekali sebagai `recap` dan ikut sinkron; laporan memakai rekap itu bila ada |
+
+**Total:** semua aktivitas lari (km, durasi, terjauh) dan sesi ST (dedupe sesi lokal + aktivitas strength) di rentang laporan, di luar tanggal jeda dan di luar jangkauan data. Kalori dijumlah hanya dari aktivitas yang punya angka dari intervals.icu; baris tampil bila minimal satu ada, dengan keterangan "dari n aktivitas" bila sebagian.
+
+**Perubahan perkiraan:** perkiraan di akhir laporan (atau hari ini) dikurangi `baseline.predictionSec`. Selisih < 1% dari baseline ditulis "relatif sama" (ambang tampilan, bukan aturan latihan). Tanpa baseline: `·`.
+
+**Catatan Gita (templat, maks 4 kalimat, urut prioritas):**
+1. Posisi + kelengkapan ("Minggu ke-6 dari 14, kelengkapan 78%." / "Program 14 minggu selesai …"), ditambah "n minggu jeda tidak dihitung." bila ada.
+2. Konsistensi per jenis (long run, quality, easy, recovery, ST): hanya jenis dengan ≥ 2 sesi dihitung, dan hanya bila jenis terbaik punya ≥ 1 terpenuhi. "Paling sering tertinggal" hanya bila rasionya < 1 dan di bawah yang terbaik.
+3. Perkiraan turun / naik / relatif sama sejak awal program, hanya bila ada baseline.
+4. Long run terjauh, ditambah rencana long run minggu ini untuk program aktif.
+
+Tanpa vonis, tanpa saran, tanpa perbandingan dengan orang lain. Program yang tidak pernah aktif hanya mendapat satu kalimat.
+
 ### Perkiraan waktu lomba (0.13.2)
 
 Kode: [`lib/program/prediction.ts`](../lib/program/prediction.ts), invers di [`lib/run-zones.ts`](../lib/run-zones.ts). Spesifikasi: [PROGRAM-HIDUP.md](PROGRAM-HIDUP.md) §4.6, D1.

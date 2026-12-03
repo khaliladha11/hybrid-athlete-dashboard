@@ -153,6 +153,27 @@ Grafik bar SVG tanpa library. **Lebar bar ∝ durasi, tinggi bar ∝ kecepatan.*
 - PNG tanpa latar. Teks terang `#F5F4F1` dengan bayangan lembut `0 4px 16px rgba(0,0,0,.35)` pada teks dan bar; teks gelap `#141414` dengan bayangan terang. Oranye selalu `#FC4C02`; biru sepeda `#5AA2FF` untuk teks terang dan `#0060D0` untuk teks gelap. Feed memakai blok yang sama di tengah 1080×1350.
 - Font Archivo & Geist Mono disematkan ke SVG sebagai data URL supaya PNG sama dengan layar. Tanpa nama orang dan tanpa alamat deploy.
 
+### Wizard "Buat program" (1.4.0, `components/program/wizard/`)
+- Layar penuh `/program/baru` tanpa BottomNav. Atas: label mono `LANGKAH 2 DARI 6` + tombol tutup 44px, judul langkah sebagai satu-satunya Display (fokus pindah ke judul tiap langkah, `aria-live` membacakan langkah), intro muted satu baris.
+- Bawah: bar sticky (`bg-bg/95`, hairline atas, safe-area) dengan **Kembali** ghost dan **Lanjut / Buat program** primary. Kesalahan ditulis di bawah field (`text-danger-ink`) dan diringkas di bar; tombol tidak pernah menyembunyikan alasan.
+- Nilai yang diisi dari data memakai label mono `DARI DATA`; setelah diubah berganti `DIUBAH` (`text-brand-ink`). Pilihan hari = 7 tombol 44px dalam grid (nama hari lengkap di `sr-only`).
+- Ringkasan memakai `PlanOverviewChart`: batang km rencana per minggu berwarna fase, garis long run, penanda "Kamu di sini", garis Hari H, "Lihat tabel". Tanpa kurva pembanding (P3).
+
+### Daftar program (1.4.0, `components/program/ProgramList.tsx`)
+- Kelompok **Aktif** (maks 1), **Nonaktif**, **Selesai & arsip** dengan label mono. Baris: nama acara, jarak, Hari H, status pill (aktif = hijau data, lainnya netral).
+- Aksi di panel yang dibuka per baris (tombol "Aksi untuk {nama}"): Laporan program, Aktifkan, Nonaktifkan, Susun ulang, Duplikat dengan tanggal baru, Arsipkan. Aksi yang mengubah status meminta konfirmasi di tempat, menyebut program yang akan dinonaktifkan.
+
+### Laporan program (1.4.0, `components/program/report/`)
+- `/program/laporan?id=`: tautan Kembali, label `Laporan program`, h1 nama acara, status pill, jarak dan rentang tanggal. Masuk dari kartu program aktif dan dari aksi setiap baris daftar.
+- Urutan: **Catatan Gita** (kartu coach), **Kelengkapan program** (angka % satu-satunya Display, bar bertumpuk terpenuhi oranye / sebagian oranye redup, rincian terpenuhi · sebagian · belum · dilewati · saat jeda, kalimat rumus), **Total** (StatRow 2 kolom, kalori hanya bila ada), **Sesi per minggu**, **Perkiraan waktu** (target, sekarang/akhir program, awal program, perubahan dengan satuan "lebih cepat/lebih lambat" atau "relatif sama"; sumber dan ConfidenceChip), lalu tombol **Bagikan rekap**.
+- `WeeklyCompletionChart`: SVG sendiri di ChartCard, area yang bisa digeser dan difokus. Tiap minggu: trek rencana `fill-subtle-strong`, sebagian `fill-brand` 45%, terpenuhi `fill-brand`, label `x/y` di atas. Minggu jeda / tanpa data = label mono tegak. Minggu berjalan = garis putus-putus + segitiga kecil. Tanpa merah dan tanpa streak. "Lihat tabel": Minggu, Terpenuhi, Sebagian, Rencana, Keadaan.
+- Nilai kosong `·` faint (kelengkapan tanpa penyebut, perubahan tanpa baseline).
+
+### Kartu rekap program (1.4.0, `lib/program/recap-card.ts`, `ShareProgram.tsx`)
+- Pipeline dan sheet sama dengan Ekspor bagikan (format, warna teks, bahasa, watermark). Switch tambahan **Tampilkan nama acara**, bawaan mati.
+- Layout 1080 lebar, blok y 540 sampai 1600, dipusatkan di story 1080×1920 dan feed 1080×1350: label mono `PROGRAM HM · 14 MINGGU`, kelengkapan Display 220 + `%` mono oranye, label `KELENGKAPAN`, batang per minggu (trek faint, sebagian oranye 45% lewat peran `brandDim`, terpenuhi oranye, minggu jeda = titik faint), hairline, tiga angka `KM LARI` · `SESI ST` · `PERKIRAAN` (`−3:20`, `+0:45`, `SAMA`, atau `·`).
+- Tanpa tanggal, nama atlet, atau alamat deploy. Nama file `hybrid-athlete-program-{id}.png`.
+
 ### InfoCarousel (1.1.0, `components/ui/InfoCarousel.tsx`)
 - Untuk teks info pendek di bawah StatRow (Wellness). CSS scroll-snap tanpa library, kartu `bg-subtle` 85% lebar sehingga kartu berikutnya mengintip, titik indikator (aktif oranye), tombol ‹ › 44px yang nonaktif di ujung.
 - `aria-roledescription="carousel"` pada section, tiap slide `role="group"` + `aria-roledescription="slide"` + label "1 dari 4". Track bisa difokus (panah keyboard). Reduced motion: tombol melompat tanpa scroll halus. Satu item = satu kartu biasa tanpa kontrol.

@@ -4,18 +4,38 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.0] · 2026-12-03 · Setup program & Laporan program
+
+Atas permintaan pemilik, sesuai [PROGRAM-SETUP.md](docs/PROGRAM-SETUP.md): membuat program seperti wawancara pelatih, tepat satu program aktif, dan laporan untuk setiap program.
+
 ### Ditambahkan
 - Wizard "Buat program" di `/program/baru` ([PROGRAM-SETUP.md](docs/PROGRAM-SETUP.md)): enam langkah layar penuh (acara, kondisi saat ini dari data, hari lari/long run/ST/mulai, target dengan saran Hari H, penilaian, ringkasan). Draf tersimpan di perangkat dan ditawarkan untuk dilanjutkan. Jarak custom 2 sampai 43 km memakai rencana jarak standar terdekat ke atas.
 - Hari disarankan dari wizard. Pilihan bawaan menghasilkan jadwal yang sama dengan sebelumnya.
 - Grafik ringkasan rencana (km mingguan, long run, pita fase, "Kamu di sini", Hari H) dengan "Lihat tabel", di wizard dan halaman Program.
 - Daftar program: Aktif, Nonaktif, Selesai & arsip, dengan Aktifkan, Nonaktifkan, Susun ulang, Duplikat dengan tanggal baru, dan Arsipkan (dengan konfirmasi).
-- Kalori aktivitas dari intervals.icu disimpan bila ada (belum ditampilkan).
+- **Laporan program** di `/program/laporan`, dari kartu program aktif dan dari aksi setiap program di daftar:
+  - Catatan Gita dari templat (posisi dan kelengkapan, sesi paling konsisten, perubahan perkiraan, long run terjauh), tanpa vonis dan tanpa saran;
+  - kelengkapan %: terpenuhi 1, sebagian 0,5, dilewati ikut dihitung, minggu jeda dan minggu tanpa data di luar hitungan; rinciannya di bawah bar;
+  - total km dan durasi lari, sesi dan durasi ST, kalori bila intervals.icu menyediakannya;
+  - bar sesi per minggu `x/y` yang bisa digeser, minggu ini ditandai, minggu jeda berlabel, "Lihat tabel";
+  - target vs perkiraan sekarang (sumber dan keyakinan) serta perubahan sejak awal program.
+- Rekap program selesai atau diarsipkan dibekukan sekali di program itu (ikut sinkron), supaya laporan lama tetap lengkap setelah data 200 hari bergeser.
+- **Bagikan rekap** sebagai PNG transparan: story 1080×1920 atau feed 1080×1350, teks terang/gelap, EN/ID, nama acara opsional. Nama file `hybrid-athlete-program-{id}.png`.
+- Kalori aktivitas dari intervals.icu disimpan bila ada dan tampil di total Laporan program.
 
 ### Diubah
 - Tepat satu program aktif. Program yang dinonaktifkan tidak memengaruhi Profil, Gita, generator, kalender, Insight, atau "Kirim minggu ini"; riwayatnya tetap sampai tanggal jeda.
 - Sinkron: bila dua perangkat mengaktifkan program berbeda, aktivasi yang tersimpan belakangan menang dan perangkat lain menampilkan pemberitahuan di Program.
 - Kartu target di Program kini hanya mengubah target waktu. Mengganti jarak, Hari H, atau hari lewat "Susun ulang".
 - Versi skema data 2 (status program dan hari disarankan). Cadangan versi 7 lama tetap bisa diimpor.
+- Grafik dengan "Lihat tabel": area tabel bisa difokus dan digeser dengan keyboard.
+
+### Diperbaiki
+- Program yang dinonaktifkan sebelum pernah berjalan tidak lagi menghitung sesi "belum" setelah Hari H-nya lewat; riwayatnya berhenti di awal jeda.
+
+### Langkah manual
+- Salinan atau fork dengan workflow pembaruan: merge pull request "Pembaruan dari upstream: v1.4.0" setelah CI hijau.
+- Tanpa variabel lingkungan baru. Data program dimigrasikan otomatis ke skema 2 saat aplikasi dibuka (snapshot dibuat lebih dulu); program lama tetap aktif dengan hari yang sama.
 
 ## [1.3.2] · 2026-12-03 · Perbaikan pemilih Hari H
 

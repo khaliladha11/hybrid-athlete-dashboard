@@ -42,12 +42,16 @@ Tombol **Bagikan** membuat PNG transparan untuk ditempel di atas foto:
 
 ### Program mingguan
 
-- **Buat program** di tab Program: pilih jarak (5K, 10K, HM, FM), target waktu, dan **Hari H** di kalender. Warna kalender menunjukkan saran lama program (merah terlalu singkat, kuning singkat, hijau ideal, abu-abu panjang dan diawali pre-Base). Semuanya saran; kamu tetap bisa memilih tanggal mana pun yang masih bisa disusun.
+- **Buat program** (1.4.0) membuka wizard enam langkah: acara (jarak 5K, 10K, HM, FM, atau custom 2 sampai 43 km, dan Hari H), kondisi saat ini (diisi dari aktivitasmu, bertanda `DARI DATA`, bisa diubah), hari lari, long run, ST, dan tanggal mulai, target dengan saran Hari H, penilaian, lalu ringkasan rencana dengan grafik. Draf tersimpan di HP, jadi bisa dilanjutkan nanti.
+- Warna kalender Hari H menunjukkan saran lama program (merah terlalu singkat, kuning singkat, hijau ideal, abu-abu panjang dan diawali pre-Base). Semuanya saran; kamu tetap bisa memilih tanggal mana pun yang masih bisa disusun.
+- **Satu program aktif.** Daftar program di bawah kartu program: Aktif, Nonaktif, Selesai & arsip. **Nonaktifkan** menjeda program (Profil, Gita, generator, dan kalender bersikap seperti tanpa program); **Aktifkan** melanjutkan dari minggu berjalan tanpa membawa sesi yang tertinggal. **Susun ulang** dan **Duplikat dengan tanggal baru** membuka wizard berisi program itu.
 - **Sesi minggu ini:** sesi boleh dikerjakan di hari apa pun dalam minggunya. Hari di rencana hanya saran, dan kartu menyarankan sesi yang paling cocok hari ini.
 - **Kerjakan sesi hari ini** mengisi Generator Lari atau Strength sesuai rencana.
 - **Lewati** sesi yang tidak bisa dikerjakan (dua ketukan). Volume minggu berikutnya tidak bertambah untuk mengejar.
 - **Kepatuhan** dihitung otomatis dari aktivitas intervals.icu (tanggal, jenis, dan durasi atau jarak minimal 80%) dan sesi ST yang dicatat di mode latihan.
-- Mengganti Hari H, jarak, atau tanggal mulai mengarsipkan program lama beserta riwayatnya.
+- Mengganti Hari H, jarak, atau hari lewat Susun ulang mengarsipkan program lama beserta riwayatnya.
+- **Laporan program** (1.4.0), dari kartu program aktif atau aksi setiap program: Catatan Gita, kelengkapan % (terpenuhi dihitung 1, sebagian setengah, dilewati tetap dihitung, minggu jeda tidak dihitung), total km, durasi, sesi ST, dan kalori bila jam mengirimnya, bar sesi per minggu, serta perkiraan waktu dibanding target dan dibanding awal program. Rekap program yang selesai disimpan sekali, jadi tetap lengkap walau datanya sudah lebih dari 200 hari.
+- **Bagikan rekap** membuat PNG transparan dengan pilihan yang sama seperti kartu minggu ini. Nama acara hanya tampil bila kamu menyalakannya.
 
 ### Mode latihan
 
@@ -261,7 +265,7 @@ Setiap rilis di repo ini punya tag (`v1.0.0`, …) dan catatan rilis. Repo salin
 | **Detail gerakan** | Thumbnail di setiap gerakan; tap untuk bottom sheet berisi gambar posisi awal ↔ akhir (crossfade, bisa dijeda), cue teknik, otot utama/sekunder, dan catatan kondisi aktif. Gambar dari free-exercise-db (Unlicense), disimpan lokal. |
 | **Generator ST** | Full Body / Upper Push / Upper Pull / Lower. Hanya gerakan yang dipilih & bisa dilakukan dengan alat yang ada, RPE ≤ 7, beban yang benar-benar bisa dirakit dari plat, plus gerakan wajib/terlarang sesuai kondisi aktif (prehab shin, stabilitas panggul, Spine-Friendly, dll.). **Tanpa alat pun jalan**: Upper Push/Pull memakai gerakan cadangan (Push-Up, Wall/Knee Push-Up, Prone Y-T-W, Reverse Snow Angel), dan bila sesi tidak bisa disusun aplikasi menyebut alat yang dibutuhkan. |
 | **Periodisasi** | Blok 4 minggu (3 normal + 1 deload). Gerakan utama ★ dikunci per blok, sedangkan aksesori dan skema rep berputar. Bisa **dimatikan** (toggle) untuk latihan bebas tanpa jadwal blok. |
-| **Program target** | Program mingguan menuju **PB 5K, PB 10K, Half Marathon, atau Full Marathon**: fase Base → Build → Peak → Taper, long run naik ≤ 10%/minggu dengan cutback, race pace dari target waktu, dan jadwal ST yang tidak bentrok. Sejak 0.13.3 kamu memilih Hari H di kalender yang diwarnai saran lama program (rekomendasi umum + data long run-mu). Sejak 0.13 status sesi otomatis dari aktivitas, perkiraan waktu lomba, dan hitung mundur. Sejak 0.14.3 programnya **mingguan dan fleksibel**: sesi boleh dikerjakan di hari apa pun dalam minggunya (hari di rencana hanya saran), "Sesi minggu ini" menyarankan sesi yang paling cocok hari ini, minggu yang tidak lengkap cukup diberi catatan lembut, dan kalender menampilkan aktivitas di tanggal aslinya. |
+| **Program target** | Program mingguan menuju **PB 5K, PB 10K, Half Marathon, atau Full Marathon**: fase Base → Build → Peak → Taper, long run naik ≤ 10%/minggu dengan cutback, race pace dari target waktu, dan jadwal ST yang tidak bentrok. Sejak 0.13.3 kamu memilih Hari H di kalender yang diwarnai saran lama program (rekomendasi umum + data long run-mu). Sejak 0.13 status sesi otomatis dari aktivitas, perkiraan waktu lomba, dan hitung mundur. Sejak 0.14.3 programnya **mingguan dan fleksibel**: sesi boleh dikerjakan di hari apa pun dalam minggunya (hari di rencana hanya saran), "Sesi minggu ini" menyarankan sesi yang paling cocok hari ini, minggu yang tidak lengkap cukup diberi catatan lembut, dan kalender menampilkan aktivitas di tanggal aslinya. Sejak 1.4.0 program dibuat lewat wizard enam langkah (hari lari, long run, dan ST bisa dipilih; jarak custom), hanya satu program aktif dan yang lain bisa dijeda, dan setiap program punya **Laporan program** yang bisa dibagikan sebagai PNG. |
 | **Saran hari ini** | Menggabungkan readiness (HRV, resting HR, sesi kemarin), distribusi 80/20, kenaikan km mingguan, dan jarak antara ST kaki dan lari berat. Sarannya bisa diterapkan dengan satu tap. |
 | **Progresi beban** | Catat sesi, lalu beban berikutnya disesuaikan otomatis (aturan "2-for-2" NSCA) ke beban berikutnya yang bisa dirakit, tanpa pernah melewati batas library. Riwayatnya ada di halaman Strength. |
 | **Kirim ke jam** | Sejak 0.17: workout lari dari generator dan program dikirim ke kalender intervals.icu sebagai workout terstruktur, lalu diteruskan ke jam yang terhubung. Kirim ulang memperbarui event yang sama; bisa dihapus dari kalender. Lihat [Kirim workout ke jam](#kirim-workout-ke-jam). |
@@ -289,7 +293,7 @@ Detail aturan dan dasar ilmiahnya ada di **[docs/TRAINING-LOGIC.md](TRAINING-LOG
   <tr>
     <td><img src="screenshots/02-weekly-summary.jpg" width="220" alt="Tren bagian Minggu ini: ringkasan 7 hari dengan StatRow dan 80/20"></td>
     <td><img src="screenshots/06-activity.jpg" width="220" alt="Detail aktivitas Norwegian 4x4 dengan kartu tag dan split per km"></td>
-    <td><img src="screenshots/08-program.jpg" width="220" alt="Program Half Marathon dengan perkiraan waktu lomba dan detail sumbernya"></td>
+    <td><img src="screenshots/08-program.jpg" width="220" alt="Program Half Marathon minggu 6 dari 14 dengan hitung mundur, tautan Laporan program, dan pita fase"></td>
   </tr>
   <tr>
     <td align="center"><sub>Tren · Minggu ini (7 hari)</sub></td>
@@ -378,17 +382,27 @@ Detail aturan dan dasar ilmiahnya ada di **[docs/TRAINING-LOGIC.md](TRAINING-LOG
   </tr>
   <tr>
     <td><img src="screenshots/31-insight-sport-time.jpg" width="220" alt="Tren: waktu per olahraga per minggu, bar bertumpuk lari, sepeda, lainnya, strength"></td>
-    <td></td>
-    <td></td>
+    <td><img src="screenshots/32-program-wizard.jpg" width="220" alt="Wizard Buat program langkah 2: km mingguan, long run terjauh, dan perkiraan HM diisi dari data"></td>
+    <td><img src="screenshots/33-program-report.jpg" width="220" alt="Laporan program: Catatan Gita dan kelengkapan 40% dengan rincian terpenuhi, sebagian, belum, dilewati, saat jeda"></td>
   </tr>
   <tr>
     <td align="center"><sub>Waktu per olahraga</sub></td>
+    <td align="center"><sub>Wizard Buat program</sub></td>
+    <td align="center"><sub>Laporan program</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/34-program-report-weeks.jpg" width="220" alt="Laporan program: total selama program dan bar sesi per minggu dengan minggu jeda dan minggu ini ditandai"></td>
+    <td><img src="screenshots/35-share-program.jpg" width="220" alt="Sheet Bagikan rekap program: pratinjau PNG transparan, format, warna teks, bahasa kartu, nama acara opsional"></td>
     <td></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Total & per minggu</sub></td>
+    <td align="center"><sub>Bagikan rekap program</sub></td>
     <td></td>
   </tr>
 </table>
 
-<sub>Screenshot 0.10.0-ui (Profil & detail aktivitas diperbarui di 0.10.1, onboarding & tur di 0.11.2, sinkron di 0.12.2, Program & Hari H di 0.13.2–0.13.3, mode latihan, peta otot & Week Ledger ST di 0.14.1, peta otot per gerakan di 0.14.2, Tren di 0.15.0–0.15.1, check-in di 0.15.2, Profil ringkas & bagikan kartu di 1.1.0), diambil dalam Demo Mode (data dummy) di lebar 375px.</sub>
+<sub>Screenshot 0.10.0-ui (Profil & detail aktivitas diperbarui di 0.10.1, onboarding & tur di 0.11.2, sinkron di 0.12.2, Program & Hari H di 0.13.2–0.13.3, mode latihan, peta otot & Week Ledger ST di 0.14.1, peta otot per gerakan di 0.14.2, Tren di 0.15.0–0.15.1, check-in di 0.15.2, Profil ringkas & bagikan kartu di 1.1.0, Program, wizard, dan Laporan program di 1.4.0), diambil dalam Demo Mode (data dummy) di lebar 375px.</sub>
 
 Semua screenshot diambil di Demo Mode (data fiktif).
 

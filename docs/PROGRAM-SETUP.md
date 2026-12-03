@@ -1,6 +1,6 @@
 # Spesifikasi 1.4 Setup program, satu program aktif, laporan program
 
-> Status: **spesifikasi 2026-12-02; wizard, satu program aktif, sinkron & migrasi dibuat 2026-12-03 di branch `feat/1.4-program-setup` (belum rilis).** Laporan program (§4.3) belum dibuat. Target rilis **1.4.0**. Catatan implementasi di §12.
+> Status: **dirilis di 1.4.0 (2026-12-03).** Spesifikasi 2026-12-02; wizard, satu program aktif, sinkron & migrasi, Laporan program (§4.3) termasuk ekspor PNG. Catatan implementasi di §12.
 > Bergantung pada 0.13 ([PROGRAM-HIDUP.md](PROGRAM-HIDUP.md): Hari H & saran lama program 0.13.3, prediksi 0.13.2), model mingguan fleksibel 0.14.3, jadwal ST 0.14 ([STRENGTH-HIDUP.md](STRENGTH-HIDUP.md)), sinkron 0.12 ([SYNC.md](SYNC.md)) dan pipeline kartu PNG 1.1.0/1.3.0. Kalau ada yang bertentangan dengan PRD §3, PRD yang menang. Desain mengikuti [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 > Sumber konsep: alur "Smart Training Plan" dan "Plan report" di Huawei Health (acuan pemilik, **hanya konsep**). Artwork, teks, nama fase, dan ikonnya tidak disalin.
 
@@ -200,8 +200,7 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 
 | Versi | Isi |
 | --- | --- |
-| **1.4.0** | Daftar program dengan satu program aktif, nonaktif/aktif/akhiri/arsip, migrasi & sinkron; wizard 6 langkah termasuk jarak custom (Q1); Laporan program dengan rumus kelengkapan bawaan (Q3); hari disarankan dari wizard |
-| 1.4.x (opsional) | Ekspor PNG Laporan program |
+| **1.4.0** ✅ | Daftar program dengan satu program aktif, nonaktif/aktif/akhiri/arsip, migrasi & sinkron; wizard 6 langkah termasuk jarak custom (Q1); Laporan program dengan rumus kelengkapan bawaan (Q3); hari disarankan dari wizard; ekspor PNG rekap (semula opsional 1.4.x, ikut 1.4.0) |
 
 ## 9. Di luar cakupan
 
@@ -234,7 +233,7 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 
 ## 12. Catatan implementasi (2026-12-03)
 
-**Sudah dibuat** (belum rilis, tanpa kenaikan versi):
+**Dibuat dan dirilis di 1.4.0:**
 
 | Bagian | Kode |
 | --- | --- |
@@ -246,15 +245,22 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 | Sinkron: `others` per id, akar yang kalah dipindah ke `others` sebagai nonaktif, notice di perangkat yang kalah | `lib/sync/merge.ts`, `lib/sync/client.ts` ([SYNC.md](SYNC.md)) |
 | Skema data v2 (`status` + `days`), ekspor tetap v7 | `lib/migrations/schema.ts` |
 | UI: `/program/baru` layar penuh tanpa tab, grafik ringkasan SVG sendiri dengan "Lihat tabel", daftar program dengan aksi & konfirmasi | `app/program/baru/`, `components/program/wizard/`, `PlanOverviewChart.tsx`, `ProgramList.tsx` |
-| Kalori aktivitas dari `calories` intervals.icu (Q2), disimpan bila > 0; belum ditampilkan | `lib/intervals/normalize.ts` |
+| Kalori aktivitas dari `calories` intervals.icu (Q2), disimpan bila > 0; tampil di total Laporan program | `lib/intervals/normalize.ts` |
+| Laporan program (§4.3): kelengkapan, total, `x/y` per minggu, perkiraan, Catatan Gita (aturan di [TRAINING-LOGIC](TRAINING-LOGIC.md#laporan-program-140)) | `lib/program/report.ts`, `recap.ts`, `app/program/laporan/`, `components/program/report/` |
+| Rekap dibekukan `recap` v1 untuk program selesai/diarsipkan dengan data lengkap, ikut sinkron lewat `others` | `lib/program/recap.ts`, `settings.ts` (`mergeOthers`) |
+| Ekspor PNG rekap (story/feed, tinta terang/gelap, EN/ID, nama acara opsional) | `lib/program/recap-card.ts`, `lib/share-card.ts`, `ShareProgram.tsx` |
 
 **Keputusan implementasi:**
 - Program utama tetap di akar `hybrid-athlete.program`; program lain di `others`. Parser, sinkron per bagian, dan ekspor v7 lama tetap berlaku. Arsip 0.13.3 (`archived`) tampil sebagai diarsipkan dan hanya bisa diduplikat.
 - TargetForm di halaman Program kini hanya mengubah target waktu program aktif. Mengganti jarak, Hari H, atau hari memakai "Susun ulang" (wizard dengan isian program itu; program lama diarsipkan saat program baru dibuat).
 - Long run awal program yang dibuat lewat wizard memakai kondisi yang dibekukan di `baseline` saat dibuat, supaya penilaian wizard dan halaman Program sama.
+- Laporan program yang status tersimpannya bukan aktif berhenti di awal jeda terakhir (atau tanggal mulai bila tidak pernah aktif). Riwayat di konsumen (`historyCutoff`) memakai aturan yang sama, jadi program yang tidak pernah diaktifkan tidak menghitung sesi "belum" setelah Hari H-nya lewat.
+- Rekap hanya dibekukan bila data yang diambil mencakup tanggal mulai program (`canFreeze`). Program yang lebih tua dari 200 hari tanpa rekap menampilkan minggu `Tanpa data` dan tidak dibekukan.
+- Perubahan perkiraan kurang dari 1% ditulis "relatif sama" (ambang tampilan).
 
 **Belum dibuat / batasan:**
-- Laporan program (§4.3), termasuk kelengkapan % di baris daftar.
+- Kelengkapan % di baris daftar program (§4.2): laporan tersedia lewat aksi, angka belum di baris.
+- Tombol "Akhiri program" sebelum Hari H (§4.2): fungsi murni `endProgram` sudah ada, belum ada tombol di laporan. Nonaktifkan lalu Arsipkan memberi hasil yang mirip.
 - Carousel fase di ringkasan; fase tampil sebagai daftar dan pita grafik.
 - Teks catatan ST di kartu program masih menyebut Senin/Rabu walau hari ST dipilih lain (sesinya sudah pindah).
 - Program jarak custom: sesi lomba memakai label dan km templat jarak standar; perkiraan dan target memakai jarak sebenarnya.

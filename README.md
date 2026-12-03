@@ -32,7 +32,7 @@ Aplikasi ini membaca data [intervals.icu](https://intervals.icu)-mu, lalu menyus
 
 - **Lari:** generator 30/45/60 menit × Easy/Moderate/High dengan 13 pola (Z2, tempo, progression, Norwegian 4×4, 15/15, …), pace dari zona VDOT-mu, dan split per km di detail aktivitas.
 - **Strength:** hanya gerakan yang kamu pilih dan bisa dirakit dari alatmu, RPE ≤ 7, progresi beban otomatis, mode latihan dengan timer, dan peta otot.
-- **Program:** menuju 5K, 10K, HM, atau FM dari Hari H yang kamu pilih; mingguan dan fleksibel, kepatuhan otomatis, perkiraan waktu lomba.
+- **Program:** menuju 5K, 10K, HM, FM, atau jarak custom dari Hari H yang kamu pilih, dibuat lewat wizard enam langkah; mingguan dan fleksibel, satu program aktif, kepatuhan otomatis, perkiraan waktu lomba, dan Laporan program yang bisa dibagikan sebagai PNG.
 - **Insight & saran:** saran harian dari Gita (resting HR, HRV, check-in, 80/20, kenaikan km), tren CTL/ATL, km mingguan, PR, dan heatmap otot.
 - **Kirim ke jam:** workout lari terstruktur ke kalender intervals.icu, lalu ke Huawei, Garmin, atau Coros. Copy Set tetap ada sebagai cadangan.
 
