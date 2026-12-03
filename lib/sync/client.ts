@@ -13,6 +13,9 @@ import { prStore } from "@/lib/pr-store";
 import { stSessionStore } from "@/lib/st-session-store";
 import { checkinStore } from "@/lib/checkin-store";
 import { trainingLog } from "@/lib/training-log";
+import { todayWib } from "@/lib/date";
+import { parseProgramSettings } from "@/lib/program/settings";
+import { switchNotice } from "@/lib/program/status";
 import { emptyMeta, markDirty, syncOnce, type GetResponse, type PostResult, type SyncIO, type SyncMeta } from "./engine";
 import { localFromParts, partsFromLocal, type PartData } from "./parts";
 
@@ -70,12 +73,24 @@ function readLocal(): PartData {
 
 let known: PartData | null = null;
 
+/** Program aktif di perangkat ini dinonaktifkan oleh aktivasi di perangkat lain → simpan notice sekali (1.4.0). */
+function noteProgramSwitch(prevRaw: string | null, nextRaw: string | null) {
+  const today = todayWib();
+  const read = (raw: string | null) => (raw ? parseProgramSettings(raw, today) : null);
+  const n = switchNotice(read(prevRaw), read(nextRaw), today);
+  if (n) writeStored(PREF_KEYS.programSwitchNotice, JSON.stringify(n));
+}
+
 function applyLocal(changes: Partial<PartData>) {
-  const next = { ...readLocal(), ...changes };
+  const before = readLocal();
+  const next = { ...before, ...changes };
   const raw = localFromParts(next, baseProfile);
   withoutLocalChange(() => {
     if ("profile" in changes || "settings" in changes) writeStored(PREF_KEYS.settings, raw.settings);
-    if ("program" in changes) writeStored(PREF_KEYS.program, raw.program);
+    if ("program" in changes) {
+      noteProgramSwitch(before.program, raw.program);
+      writeStored(PREF_KEYS.program, raw.program);
+    }
     if ("onboarding" in changes) writeStored(PREF_KEYS.onboarding, raw.onboarding);
     if ("preferences" in changes) {
       writeStored(PREF_KEYS.theme, raw.theme);

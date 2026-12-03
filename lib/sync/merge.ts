@@ -10,6 +10,10 @@
  * - checkins (0.15.2): per tanggal lewat `mergeCheckins`, aturan yang sama dengan log;
  * - program (0.13): pengaturan utuh dengan aturan dirty, override sesi digabung per `sessionId`, program arsip
  *   (0.13.3) digabung per `id` dua sisi; override milik arsip dipindahkan ke arsipnya.
+ *   1.4.0: program lain (`others`, nonaktif/diarsipkan) digabung per `id` (`updatedAt` terbaru menang, override &
+ *   jeda digabung). Program utama (satu-satunya yang bisa aktif) beserta `activation` ikut aturan dirty, jadi
+ *   aktivasi yang tersimpan belakangan di server menang. Program utama sisi yang kalah tidak hilang: ia masuk
+ *   `others` sebagai nonaktif. Invarian satu program aktif terjaga oleh bentuknya.
  * Aktivasi pertama (perangkat belum pernah sinkron): server menang untuk bagian utuh & per kunci,
  * lokal hanya mengisi yang kosong; log & onboarding tetap digabung.
  */
@@ -18,7 +22,7 @@ import { mergePrs } from "@/lib/prs";
 import { mergeSessions } from "@/lib/st-session";
 import { mergeCheckins } from "@/lib/checkin";
 import { STEPS, type OnboardingState } from "@/lib/onboarding";
-import { isArchived, isOverride, mergeArchived, mergeOverrides, mergeWeekNotes, routeOverrides, type ArchivedProgram, type ProgramOverride } from "@/lib/program/settings";
+import { isArchived, isOverride, mergeArchived, mergeOthers, mergeOverrides, mergeWeekNotes, programIdOf, routeOverrides, type ArchivedProgram, type ProgramOverride, type StoredProgram } from "@/lib/program/settings";
 import { PREFERENCE_KEYS, SETTINGS_KEYS, type PartData, type PartName } from "./parts";
 
 export const WHOLE = "*";
@@ -43,6 +47,7 @@ export function changedKeys<K extends PartName>(name: K, prev: PartData[K], next
       ...(same(p.settings, n.settings) ? [] : [PROGRAM_SETTINGS]),
       ...(same(p.overrides, n.overrides) ? [] : [PROGRAM_OVERRIDES]),
       ...(same(p.archived, n.archived) ? [] : [PROGRAM_ARCHIVED]),
+      ...(same(p.others, n.others) ? [] : [PROGRAM_OTHERS]),
     ];
   }
   return [WHOLE];
@@ -51,19 +56,31 @@ export function changedKeys<K extends PartName>(name: K, prev: PartData[K], next
 export const PROGRAM_SETTINGS = "settings";
 export const PROGRAM_OVERRIDES = "overrides";
 export const PROGRAM_ARCHIVED = "archived";
+export const PROGRAM_OTHERS = "others";
 
 /** String program di perangkat → pengaturan + override (urut per sesi) + arsip. Rusak → null. */
-function parseProgram(raw: string | null): { settings: Record<string, unknown>; overrides: ProgramOverride[]; archived: ArchivedProgram[]; weekNotesSeen: string[] } | null {
+type ParsedProgram = { settings: Record<string, unknown>; overrides: ProgramOverride[]; archived: ArchivedProgram[]; others: StoredProgram[]; weekNotesSeen: string[] };
+
+/** Entri `others` mentah yang cukup untuk digabung (bentuk lengkap divalidasi saat dibaca di perangkat). */
+const isOther = (x: unknown): x is StoredProgram => {
+  if (!x || typeof x !== "object") return false;
+  const o = x as Record<string, unknown>;
+  return typeof o.id === "string" && typeof o.raceDate === "string" && typeof o.startDate === "string";
+};
+const cleanOther = (o: StoredProgram): StoredProgram => ({ ...o, overrides: Array.isArray(o.overrides) ? o.overrides.filter(isOverride) : [] });
+
+function parseProgram(raw: string | null): ParsedProgram | null {
   if (!raw) return null;
   try {
     const v = JSON.parse(raw) as unknown;
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-    const { overrides, archived, weekNotesSeen, ...rest } = v as Record<string, unknown>;
+    const { overrides, archived, weekNotesSeen, others, ...rest } = v as Record<string, unknown>;
     const settings = Object.fromEntries(Object.keys(rest).sort().map((k) => [k, rest[k]]));
     return {
       settings,
       overrides: mergeOverrides(Array.isArray(overrides) ? overrides.filter(isOverride) : []),
       archived: mergeArchived(Array.isArray(archived) ? archived.filter(isArchived) : []),
+      others: mergeOthers(Array.isArray(others) ? others.filter(isOther).map(cleanOther) : []),
       weekNotesSeen: mergeWeekNotes(weekNotesSeen),
     };
   } catch {
@@ -79,16 +96,59 @@ function mergeProgram(server: string | null, local: string | null, dirty: string
   const l = parseProgram(local);
   if (!s || !l) return first ? server : dirty.length ? local : server;
   const useLocal = !first && (dirty.includes(WHOLE) || dirty.includes(PROGRAM_SETTINGS));
+  const win = useLocal ? l : s;
+  const lose = useLocal ? s : l;
+  const winId = idOf(win.settings);
+  const loseId = idOf(lose.settings);
+  // Program utama sisi yang kalah menjadi program nonaktif. Bila sisi pemenang juga memuatnya (sudah ditukar di sana),
+  // `updatedAt` transisi yang lebih baru menang dan jedanya digabung.
+  const displaced: StoredProgram[] =
+    loseId && loseId !== winId && !win.archived.some((a) => a.id === loseId)
+      ? [displace(lose.settings, loseId, win.settings)]
+      : [];
+  const others = mergeOthers(s.others, l.others, displaced).filter((o) => o.id !== winId);
   const routed = routeOverrides(mergeOverrides(s.overrides, l.overrides), mergeArchived(s.archived, l.archived));
-  const { overrides, archived } = routed;
+  const { archived } = routed;
+  // Override milik program lain (dari `others`) dipindahkan ke programnya.
+  const owner = (o: ProgramOverride) => others.find((p) => o.sessionId.startsWith(`${p.id}:`));
+  const overrides = routed.overrides.filter((o) => !owner(o));
+  const othersOut = others.map((p) => {
+    const mine = routed.overrides.filter((o) => owner(o)?.id === p.id);
+    return mine.length ? { ...p, overrides: mergeOverrides(p.overrides, mine) } : p;
+  });
   // Catatan akhir minggu yang sudah ditutup di perangkat mana pun tetap tertutup (0.14.3).
   const weekNotesSeen = mergeWeekNotes(s.weekNotesSeen, l.weekNotesSeen);
   return JSON.stringify({
-    ...(useLocal ? l.settings : s.settings),
+    ...win.settings,
     ...(overrides.length ? { overrides } : {}),
     ...(archived.length ? { archived } : {}),
+    ...(othersOut.length ? { others: othersOut } : {}),
     ...(weekNotesSeen.length ? { weekNotesSeen } : {}),
   });
+}
+
+/** Id program utama dari pengaturan mentah (null bila bentuknya tidak dikenal). */
+function idOf(settings: Record<string, unknown>): string | null {
+  const { id, race, startDate } = settings;
+  if (typeof id === "string" && id) return id;
+  return typeof race === "string" && typeof startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? programIdOf({ race: race as never, startDate }) : null;
+}
+
+/** Program utama yang tergeser → entri nonaktif dengan jeda sejak aktivasi pemenang. */
+function displace(settings: Record<string, unknown>, id: string, winner: Record<string, unknown>): StoredProgram {
+  const { status, activation: _a, ...rest } = settings;
+  void _a;
+  const at = (winner.activation as { at?: unknown } | undefined)?.at;
+  const from = typeof at === "string" ? at.slice(0, 10) : undefined;
+  const pauses = Array.isArray(rest.pauses) ? (rest.pauses as StoredProgram["pauses"]) ?? [] : [];
+  const open = pauses.some((p) => !p.to);
+  return {
+    ...(rest as unknown as StoredProgram),
+    id,
+    status: status === "diarsipkan" ? "diarsipkan" : "nonaktif",
+    overrides: [],
+    ...(from && !open ? { pauses: [...pauses, { from }] } : {}),
+  };
 }
 
 const minIso = (a?: string, b?: string) => (a && b ? (a < b ? a : b) : a ?? b);

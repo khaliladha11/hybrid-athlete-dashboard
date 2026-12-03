@@ -36,6 +36,10 @@ export const PREF_KEYS = {
   coachCollapse: "hybrid-athlete.coach-collapse",
   /** Pilihan ekspor kartu mingguan: format, tinta, bahasa, watermark (1.1.0, per perangkat). */
   shareCard: "hybrid-athlete.share-card",
+  /** Draf wizard program (1.4.0, per perangkat, tidak disinkron). */
+  programDraft: "hybrid-athlete.program-draft",
+  /** Notice: program di perangkat ini dinonaktifkan karena perangkat lain mengaktifkan program lain (1.4.0, per perangkat). */
+  programSwitchNotice: "hybrid-athlete.program-switch-notice",
 } as const;
 
 /**

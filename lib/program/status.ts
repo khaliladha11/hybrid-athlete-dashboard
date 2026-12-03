@@ -201,3 +201,22 @@ export const activeProgramId = (s: ProgramSettings, saved: boolean, today: strin
 
 /** Riwayat arsip lama dalam bentuk entri (untuk duplikat). */
 export const legacyById = (s: ProgramSettings, id: string): ArchivedProgram | undefined => s.archived.find((a) => a.id === id);
+
+/**
+ * Notice di perangkat yang kalah (1.4.0, docs/SYNC.md): program yang aktif di perangkat ini menjadi nonaktif karena
+ * program lain diaktifkan di perangkat lain. `null` bila tidak ada pergantian seperti itu.
+ */
+export interface SwitchNotice {
+  fromId: string;
+  toId: string | null;
+}
+
+export function switchNotice(prev: ProgramSettings | null, next: ProgramSettings | null, today: string): SwitchNotice | null {
+  if (!prev || !next || !isMainActive(prev, today)) return null;
+  const fromId = programIdOf(prev);
+  const nextId = programIdOf(next);
+  if (nextId === fromId) return null;
+  const moved = next.others?.find((o) => o.id === fromId);
+  if (!moved || moved.status !== "nonaktif") return null;
+  return { fromId, toId: isMainActive(next, today) ? nextId : null };
+}
