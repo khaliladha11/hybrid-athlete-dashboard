@@ -13,7 +13,6 @@ import type { AthleteProfile } from "@/lib/profile";
 import { applyDayPrefs, placeSessions, type DayPrefs } from "./day-prefs";
 import { planSessions, type PlannedSession } from "./sessions";
 import type { ProgramOverride, ProgramPause, ProgramSettings } from "./settings";
-import { statusOf, type ProgramStatus } from "./status";
 import { programShape } from "./timeline";
 
 export interface PlanSource {
@@ -58,9 +57,9 @@ type Visible = Pick<ProgramSettings, "status" | "pauses" | "endedAt" | "raceDate
 
 /** Tanggal mulai sesi yang tidak lagi tampil (riwayat berhenti di sini); `null` = semua sesi tampil. */
 export function historyCutoff(p: Visible, today: string): string | null {
-  const st: ProgramStatus = statusOf(p, today);
   if (p.endedAt) return p.endedAt;
-  if (st === "aktif" || st === "selesai") return null;
+  // Status tersimpan, bukan turunan: program yang tidak aktif tetap tanpa riwayat setelah Hari H-nya lewat.
+  if ((p.status ?? "aktif") === "aktif") return null;
   // Nonaktif / diarsipkan: riwayat sampai jeda terakhir; tidak pernah aktif (tanpa jeda) = tanpa riwayat.
   const last = (p.pauses ?? []).map((x) => x.from).sort().at(-1);
   return last ?? p.startDate;

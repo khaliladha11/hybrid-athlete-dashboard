@@ -80,6 +80,8 @@ describe("program tidak aktif = tanpa program", () => {
     const s = addProgram(base(), own("b", { raceDate: "2026-09-27" }), { makeActive: false, today: TODAY, now: NOW });
     const b = s.others![0];
     expect(visibleSessions(plan(b).sessions, b, TODAY)).toEqual([]);
+    // Hari H program yang tidak pernah aktif sudah lewat: tetap tanpa riwayat.
+    expect(visibleSessions(plan(b).sessions, b, "2026-10-05")).toEqual([]);
     const ar = ok(archive(ok(deactivate(base(), TODAY, NOW)), "a", TODAY, NOW));
     expect(historyCutoff(ar, TODAY)).toBe(TODAY);
     const done = base();
