@@ -18,6 +18,7 @@ import { addDays, startOfWeekMonday } from "@/lib/date";
 import type { Activity } from "@/lib/intervals/types";
 import { RACES, formatGoal, goalFromProfile, type Program, type RaceTarget } from "@/lib/program";
 import { isDay, normalizeDayPrefs, type DayPrefs } from "./day-prefs";
+import { parseRecap, type ProgramRecap } from "./recap";
 
 export interface ProgramOverride {
   sessionId: string;
@@ -94,6 +95,8 @@ export interface ProgramSettings {
   pauses?: ProgramPause[];
   /** Program diakhiri sebelum Hari H (YYYY-MM-DD). */
   endedAt?: string;
+  /** Rekap laporan yang dibekukan setelah program selesai (1.4.0, `recap.ts`). */
+  recap?: ProgramRecap;
   /** ISO. Versi program ini; dipakai gabungan per id di `others`. */
   updatedAt?: string;
   /** Keputusan aktif terakhir (ISO). `programId` null = tidak ada program aktif. */
@@ -290,6 +293,7 @@ function parseOwn(s: Record<string, unknown>, today: string): Omit<ProgramSettin
   const event = parseEvent(s.event);
   const baseline = parseBaseline(s.baseline);
   const pauses = mergePauses(s.pauses);
+  const recap = parseRecap(s.recap);
   return {
     race: base.race,
     goal: typeof s.goal === "string" ? s.goal : base.goal,
@@ -308,6 +312,7 @@ function parseOwn(s: Record<string, unknown>, today: string): Omit<ProgramSettin
     ...(baseline ? { baseline } : {}),
     ...(pauses.length ? { pauses } : {}),
     ...(isDate(s.endedAt) ? { endedAt: s.endedAt } : {}),
+    ...(recap ? { recap } : {}),
     ...(isIso(s.updatedAt) ? { updatedAt: s.updatedAt } : {}),
   };
 }
@@ -344,8 +349,10 @@ export function mergeOthers(...lists: StoredProgram[][]): StoredProgram[] {
       const keep = a !== b ? (a > b ? p : cur) : JSON.stringify(p) > JSON.stringify(cur) ? p : cur;
       const pauses = mergePauses(cur.pauses, p.pauses);
       const weekNotes = mergeWeekNotes(cur.weekNotesSeen, p.weekNotesSeen);
+      const recap = keep.recap ?? (keep === p ? cur.recap : p.recap);
       by.set(p.id, {
         ...keep,
+        ...(recap ? { recap } : {}),
         overrides: mergeOverrides(cur.overrides, p.overrides),
         ...(pauses.length ? { pauses } : {}),
         ...(weekNotes.length ? { weekNotesSeen: weekNotes } : {}),
@@ -395,6 +402,7 @@ function writeOwn14(out: Record<string, unknown>, s: Omit<ProgramSettings, "arch
   if (s.baseline) out.baseline = s.baseline;
   if (s.pauses?.length) out.pauses = mergePauses(s.pauses);
   if (s.endedAt) out.endedAt = s.endedAt;
+  if (s.recap) out.recap = s.recap;
   if (s.updatedAt) out.updatedAt = s.updatedAt;
 }
 
