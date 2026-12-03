@@ -193,16 +193,29 @@ export interface Readiness {
   notes: string[];
 }
 
+/** Ambang kesiapan HM/FM (0.13.3 D): rata-rata km 4 minggu dan long run terjauh 30 hari. 5K/10K tanpa syarat. */
+export const READINESS_MIN = { hm: { avgKm: 25, longestKm: 10 }, fm: { avgKm: 24, longestKm: 10 } } as const;
+
+/** Syarat yang belum terpenuhi dari angka (dipakai penilaian wizard 1.4.0 dengan nilai yang bisa diubah atlet). */
+export function readinessGaps(race: RaceTarget, avgKm: number, longestKm: number): { avg?: { have: number; need: number }; longest?: { have: number; need: number } } {
+  if (race === "5k" || race === "10k") return {};
+  const m = READINESS_MIN[race];
+  return {
+    ...(avgKm < m.avgKm ? { avg: { have: avgKm, need: m.avgKm } } : {}),
+    ...(longestKm < m.longestKm ? { longest: { have: longestKm, need: m.longestKm } } : {}),
+  };
+}
+
 /** Syarat umum sebelum HM/FM (peringatan lunak). 5K/10K tanpa syarat. */
 export function readiness(race: RaceTarget, activities: Activity[], raceResults: RaceResult[], today: string, locale: Locale = "id"): Readiness {
   const T = TIMELINE_TEXT[locale];
   if (race === "5k" || race === "10k") return { checks: [], notes: [] };
   const avg = weeklyAvgKm(activities, today);
   const longest = longestRunKm(activities, today) ?? 0;
-  const minAvg = race === "hm" ? 25 : 24;
+  const minAvg = READINESS_MIN[race].avgKm;
   const checks: ReadinessCheck[] = [
     { label: race === "hm" ? T.avgHm : T.avgFm, met: avg >= minAvg, value: `${km(avg, locale)} km` },
-    { label: T.longest, met: longest >= 10, value: `${km(longest, locale)} km` },
+    { label: T.longest, met: longest >= READINESS_MIN[race].longestKm, value: `${km(longest, locale)} km` },
   ];
   const notes: string[] = [];
   if (checks.some((c) => !c.met)) notes.push(T.further);
