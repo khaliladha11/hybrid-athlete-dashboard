@@ -4,8 +4,16 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.3.2] · 2026-12-03 · Perbaikan pemilih Hari H
+
 ### Diperbaiki
 - Pemilih Hari H di Program: bulan yang cukup 4 atau 5 baris (mis. Februari 2027 yang mulai Senin) tidak lagi menampilkan baris kosong berisi hari bulan lain saja. Baris itu tidak punya sel terbaca untuk pembaca layar (axe `aria-required-children`).
+
+### Dokumentasi
+- Spesifikasi 1.4.0 [PROGRAM-SETUP.md](docs/PROGRAM-SETUP.md): wizard "Buat program" 6 langkah, satu program aktif, Laporan program. Belum dibuat.
+
+### Langkah manual
+- Salinan atau fork dengan workflow pembaruan: merge pull request "Pembaruan dari upstream: v1.3.2" setelah CI hijau. Tanpa variabel lingkungan baru dan tanpa migrasi.
 
 ## [1.3.1] · 2026-11-20 · Patch keamanan
 
