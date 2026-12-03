@@ -120,7 +120,9 @@ export function useProgramPlan({ activities, oldest, today }: { activities: Acti
     return [...byId.values()].sort((a, b) => (b.startLocal ?? "").localeCompare(a.startLocal ?? ""));
   }, [activities, fetched]);
 
-  const base = useMemo(() => baseLongRunKm(all, settings.startDate, today), [all, settings.startDate, today]);
+  // Long run awal: kondisi yang dibekukan saat program dibuat lewat wizard (1.4.0), selain itu dari data.
+  const frozen = settings.baseline?.longest30dKm;
+  const base = useMemo(() => frozen ?? baseLongRunKm(all, settings.startDate, today), [frozen, all, settings.startDate, today]);
   const main = useMemo(() => buildPlan({ ...settings, id: programIdOf(settings) }, base, p, locale), [settings, base, p, locale]);
   const program = main?.program ?? null;
   const allSessions = useMemo(() => main?.sessions ?? [], [main]);
