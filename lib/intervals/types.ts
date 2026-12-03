@@ -22,6 +22,8 @@ export interface Activity {
   hardHrBpm?: number;
   /** Indoor (1.3.0): flag `trainer` intervals.icu, tipe Virtual*, atau treadmill/indoor. Kosong = outdoor/tidak diketahui. */
   indoor?: boolean;
+  /** Kalori (kkal) dari intervals.icu `calories` (1.4.0, untuk laporan program). Kosong bila tidak tercatat. */
+  calories?: number;
 }
 
 export interface ActivityInterval {

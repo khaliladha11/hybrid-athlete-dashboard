@@ -322,3 +322,12 @@ describe("detail demo", () => {
     expect(d.intervals).toEqual([]);
   });
 });
+
+describe("kalori (1.4.0)", () => {
+  it("dibaca dari calories, dibulatkan; nol atau kosong = tidak tercatat", () => {
+    const base = { id: 7, type: "Run", start_date_local: "2026-01-05T06:10:00" };
+    expect(normalizeActivity({ ...base, calories: 412.6 })?.calories).toBe(413);
+    expect(normalizeActivity({ ...base, calories: 0 })).not.toHaveProperty("calories");
+    expect(normalizeActivity(base)).not.toHaveProperty("calories");
+  });
+});

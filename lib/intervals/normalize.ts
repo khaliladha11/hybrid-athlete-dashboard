@@ -72,8 +72,15 @@ export function normalizeActivity(raw: unknown): Activity | null {
     trainingLoad: num(r.icu_training_load) ?? num(r.training_load),
     source,
     ...(isIndoor(type, r.trainer) ? { indoor: true } : {}),
+    ...(calories(r.calories) ? { calories: calories(r.calories) } : {}),
   };
 }
+
+/** Kalori bulat > 0; nol/negatif/bukan angka = tidak tercatat. */
+const calories = (v: unknown) => {
+  const n = num(v);
+  return n !== undefined && n > 0 ? Math.round(n) : undefined;
+};
 
 /** `rawStreams` = respons `/activity/{id}/streams`; dipakai untuk split per km (lari & jalan saja). */
 export function normalizeActivityDetail(raw: unknown, rawStreams?: unknown): ActivityDetail | null {
