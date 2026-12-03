@@ -55,7 +55,8 @@ export function ChartCard({
             {open ? t.hideTable : t.showTable}
           </button>
           {open && (
-            <div id={id} className="mt-1 overflow-x-auto">
+            // Bisa difokus: tabel lebar bisa digeser dengan keyboard (axe scrollable-region-focusable).
+            <div id={id} role="region" aria-label={title} tabIndex={0} className="mt-1 overflow-x-auto">
               <table className="w-full border-collapse text-left text-[13px] tabular-nums">
                 <thead>
                   <tr className="border-b border-line">
