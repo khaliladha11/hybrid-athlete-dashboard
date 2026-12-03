@@ -46,8 +46,13 @@ test.describe("latihan", () => {
   });
 
   test("program: buat program dengan Hari H, lalu Sesi minggu ini", async ({ page }) => {
-    await page.goto("/program");
+    // 1.4.0: program dibuat lewat wizard; Hari H dipilih di langkah Target dengan warna saran.
+    await page.goto("/program/baru");
+    await page.getByLabel("Nama acara").fill("Uji HM");
     await page.getByRole("radio", { name: "HM" }).click();
+    await page.getByLabel("Hari H").fill(new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10));
+    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Lanjut", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Target" })).toBeVisible();
     const grid = page.getByRole("grid", { name: "Pilih Hari H" });
     // Hari H dengan warna saran hijau bila ada dalam 8 bulan, selain itu hari pertama yang bisa disusun.
     let cell = grid.locator("button.bg-success-soft:not([disabled])").first();
@@ -59,7 +64,10 @@ test.describe("latihan", () => {
     await cell.click();
     const ack = page.getByRole("checkbox");
     if (await ack.first().isVisible().catch(() => false)) await ack.first().check();
-    await page.getByRole("button", { name: /^Buat program/ }).click();
+    await page.getByRole("button", { name: "Lanjut", exact: true }).click();
+    await page.getByRole("button", { name: "Lanjut", exact: true }).click();
+    await page.getByRole("button", { name: "Buat program" }).click();
+    await expect(page).toHaveURL(/\/program$/);
     expect(await ls(page, "hybrid-athlete.program")).toContain("raceDate");
     // Kirim minggu ini (0.17): Demo Mode menjawab tanpa mengirim.
     const week = page.getByRole("button", { name: /^Kirim minggu ini ke jam/ });
