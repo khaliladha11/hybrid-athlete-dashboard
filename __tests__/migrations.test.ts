@@ -83,13 +83,14 @@ describe("migrasi 1 · bentuk kanonis sampai 0.17", () => {
     expect((r.parts.settings as { equipment: { items: unknown[] } }).equipment.items).toEqual([]);
     expect((r.parts.settings as { hrZones: unknown }).hrZones).toEqual({ mode: "lthr", lthr: 170 });
     expect(r.parts.profile).toEqual({ name: "Atlet Uji" });
-    expect(r).toMatchObject({ from: 0, to: 1, newer: false });
-    expect(r.applied).toHaveLength(1);
+    expect(r).toMatchObject({ from: 0, to: DATA_SCHEMA_VERSION, newer: false });
+    expect(r.applied).toHaveLength(MIGRATIONS.length);
   });
 
   it("idempoten: diulang atau dijalankan pada data yang sudah baru, hasilnya sama", () => {
     expect(migrate(r.parts, 0, ctx).parts).toEqual(r.parts);
-    expect(migrate(r.parts, 1, ctx)).toEqual({ parts: r.parts, from: 1, to: 1, applied: [], newer: false });
+    const V = DATA_SCHEMA_VERSION;
+    expect(migrate(r.parts, V, ctx)).toEqual({ parts: r.parts, from: V, to: V, applied: [], newer: false });
   });
 
   it("bagian yang tidak ada tetap tidak ada; nilai rusak dibiarkan", () => {
@@ -103,24 +104,40 @@ describe("migrasi 1 · bentuk kanonis sampai 0.17", () => {
   });
 });
 
+describe("migrasi 2 · program 1.4.0", () => {
+  const legacy = JSON.stringify({ race: "hm", goal: "2:00:00", startDate: "2026-01-05", raceDate: "2026-03-29", runsPerWeek: 4, id: "hm-a", overrides: [{ sessionId: "hm-a:2:selasa:quality", action: "skip", decidedAt: "2026-01-13T00:00:00Z" }] });
+  it("status aktif & hari dari jadwal sekarang; id & override tetap; idempoten", () => {
+    const out = migrate({ program: legacy }, 1, ctx).parts.program as string;
+    const p = JSON.parse(out);
+    expect(p).toMatchObject({ id: "hm-a", status: "aktif", days: { run: ["Selasa", "Kamis", "Jumat", "Minggu"], long: "Minggu", strength: [] } });
+    expect(p.overrides).toHaveLength(1);
+    expect(migrate({ program: out }, 1, ctx).parts.program).toBe(out);
+  });
+  it("status yang sudah ada tidak diubah; program rusak dibiarkan", () => {
+    const off = JSON.stringify({ ...JSON.parse(legacy), status: "nonaktif" });
+    expect(JSON.parse(migrate({ program: off }, 1, ctx).parts.program as string).status).toBe("nonaktif");
+    expect(migrate({ program: "{rusak" }, 1, ctx).parts).toEqual({ program: "{rusak" });
+  });
+});
+
 describe("perangkat", () => {
   it("versi 0 → snapshot isi mentah dulu, lalu tulis yang berubah saja; tema & blok tidak disentuh", () => {
     const plan = migrateDevice(oldRaw(), null, ctx, "2026-03-02T01:00:00.000Z");
     if (plan.kind !== "migrate") throw new Error(plan.kind);
-    expect(plan.snapshot).toEqual({ from: 0, to: 1, at: "2026-03-02T01:00:00.000Z", raw: { settings: oldRaw().settings, program: oldProgram, theme: "dark", blockEnabled: "1", log: oldRaw().log } });
+    expect(plan.snapshot).toEqual({ from: 0, to: DATA_SCHEMA_VERSION, at: "2026-03-02T01:00:00.000Z", raw: { settings: oldRaw().settings, program: oldProgram, theme: "dark", blockEnabled: "1", log: oldRaw().log } });
     expect(Object.keys(plan.writes).sort()).toEqual(["log", "program", "settings"]);
     // Hasil tulisan dimigrasi lagi = tidak ada yang berubah.
     const after = { ...oldRaw(), ...plan.writes };
     const again = migrateDevice(after, "0", ctx, "x");
     expect(again.kind === "migrate" && again.writes).toEqual({});
     expect(again.kind === "migrate" && again.snapshot).toBeNull();
-    expect(migrateDevice(after, "1", ctx, "x")).toEqual({ kind: "current" });
+    expect(migrateDevice(after, String(DATA_SCHEMA_VERSION), ctx, "x")).toEqual({ kind: "current" });
     expect(migrateDevice(after, "9", ctx, "x")).toEqual({ kind: "newer", version: 9 });
   });
 
   it("perangkat kosong: tanpa snapshot, versi tetap dicatat", () => {
     const empty = Object.fromEntries(Object.keys(oldRaw()).map((k) => [k, null])) as DeviceRaw;
-    expect(migrateDevice(empty, null, ctx, "x")).toEqual({ kind: "migrate", from: 0, to: 1, writes: {}, snapshot: null, applied: [MIGRATIONS[0].title] });
+    expect(migrateDevice(empty, null, ctx, "x")).toEqual({ kind: "migrate", from: 0, to: DATA_SCHEMA_VERSION, writes: {}, snapshot: null, applied: MIGRATIONS.map((m) => m.title) });
   });
 
   it("snapshot pra-migrasi bisa diimpor kembali sebagai cadangan", () => {

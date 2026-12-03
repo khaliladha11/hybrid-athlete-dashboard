@@ -6,7 +6,7 @@ const VERSION = JSON.parse(readFileSync("package.json", "utf-8")).version as str
 
 test.describe("Tentang & versi (1.0)", () => {
   test("versi terpasang dan tautan; versi baru hanya bila rilis upstream lebih tinggi @smoke", async ({ page }) => {
-    await seed(page, { "hybrid-athlete.schema": "1" });
+    await seed(page, { "hybrid-athlete.schema": "2" });
     await page.route("**/api/app/latest", (r) => r.fulfill({ json: { latest: "v99.0.0" } }));
     await page.goto("/setting#tentang");
     const card = page.locator("#tentang");
@@ -17,7 +17,7 @@ test.describe("Tentang & versi (1.0)", () => {
   });
 
   test("tanpa rilis atau gagal: tidak ada baris versi baru", async ({ page }) => {
-    await seed(page, { "hybrid-athlete.schema": "1" });
+    await seed(page, { "hybrid-athlete.schema": "2" });
     await page.route("**/api/app/latest", (r) => r.fulfill({ status: 500, body: "" }));
     await page.goto("/setting#tentang");
     await expect(page.locator("#tentang").getByTestId("app-version")).toHaveText(VERSION);
@@ -33,7 +33,7 @@ test.describe("migrasi data perangkat (1.0)", () => {
     await seed(page, { "hybrid-athlete.log.v1": oldLog, "hybrid-athlete.program": oldProgram });
     await page.goto("/setting#data");
     await expect(page.getByText(/Cadangan sebelum pembaruan data/)).toBeVisible();
-    expect(await ls(page, "hybrid-athlete.schema")).toBe("1");
+    expect(await ls(page, "hybrid-athlete.schema")).toBe("2");
     const log = JSON.parse((await ls(page, "hybrid-athlete.log.v1")) ?? "[]");
     expect(log[0].id).toBeTruthy();
     expect(JSON.parse((await ls(page, "hybrid-athlete.program")) ?? "{}").overrides).toBeUndefined();

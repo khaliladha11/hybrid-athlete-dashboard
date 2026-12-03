@@ -3,7 +3,7 @@ import { expectNoA11yViolations, seed } from "./helpers";
 
 test.describe("Bantuan (1.0.0-rc.2)", () => {
   test("dibuka dari Setting, berisi lima topik dan langkah per merek jam @smoke", async ({ page }) => {
-    await seed(page, { "hybrid-athlete.schema": "1" });
+    await seed(page, { "hybrid-athlete.schema": "2" });
     await page.goto("/setting#tentang");
     await page.locator("#tentang").getByRole("link", { name: "Bantuan & panduan" }).click();
     await expect(page).toHaveURL(/\/bantuan$/);

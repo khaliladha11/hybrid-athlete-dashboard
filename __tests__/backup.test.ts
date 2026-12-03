@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { defaultSettings, parseSettings } from "@/lib/athlete-settings";
 import { applyBackup, buildBackup, parseBackup, type BackupStore, type ThemeValue } from "@/lib/backup";
+import { DATA_SCHEMA_VERSION } from "@/lib/migrations/schema";
 import { advance, initialState, type OnboardingState } from "@/lib/onboarding";
 import { baseProfile } from "@/lib/profile";
 
@@ -63,7 +64,7 @@ describe("ekspor v7", () => {
     const settings = { ...defaultSettings(baseProfile), profile: { name: "Atlet Contoh", blockStart: "2026-01-05" } };
     const onboarding = advance(initialState(), {}, NOW);
     const file = buildBackup({ log: [entry("a")], settings, program: "{}", theme: "dark", blockEnabled: true, onboarding, now: NOW });
-    expect(file).toMatchObject({ app: "hybrid-athlete", version: 7, schema: 1, kind: "backup" });
+    expect(file).toMatchObject({ app: "hybrid-athlete", version: 7, schema: DATA_SCHEMA_VERSION, kind: "backup" });
     const parsed = parseBackup(JSON.parse(JSON.stringify(file)))!;
     expect(parsed.version).toBe(7);
     expect(parsed.settings?.profile).toEqual({ name: "Atlet Contoh", blockStart: "2026-01-05" });

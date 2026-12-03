@@ -15,11 +15,12 @@
  * - urutan `to` 1, 2, 3, … tanpa lubang (dijaga test), dan setiap perubahan bentuk data menambah migrasi + fixture.
  */
 import type { AthleteProfile } from "@/lib/profile";
+import { defaultDays } from "@/lib/program/day-prefs";
 import { parseProgramSettings, serializeProgramSettings } from "@/lib/program/settings";
 import { PART_NAMES, validatePart, type PartName } from "@/lib/sync/parts";
 
 /** Versi skema data sekarang. Naik satu setiap ada migrasi baru. */
-export const DATA_SCHEMA_VERSION = 1;
+export const DATA_SCHEMA_VERSION = 2;
 
 /** Bagian data mentah (bentuk sama dengan payload sinkron). Kunci tidak ada = bagian tidak ada. */
 export type DataParts = Partial<Record<PartName, unknown>>;
@@ -50,6 +51,23 @@ const programUp = (v: unknown, today: string): unknown => {
   return serializeProgramSettings(parseProgramSettings(v, today));
 };
 
+/**
+ * 1.4.0: program utama mendapat status eksplisit (tanpa status = aktif, perilaku sebelum 1.4.0) dan hari disarankan
+ * dari jadwalnya sekarang (bawaan Sel/Kam/(Jum)/Min, ST Sen/Rab), jadi id sesi & override tidak berubah. Arsip lama
+ * (`archived`) tetap; daftar menampilkannya sebagai diarsipkan.
+ */
+const programUp14 = (v: unknown, today: string): unknown => {
+  if (typeof v !== "string" || !v) return v;
+  try {
+    const o = JSON.parse(v) as unknown;
+    if (!o || typeof o !== "object" || Array.isArray(o)) return v;
+  } catch {
+    return v;
+  }
+  const s = parseProgramSettings(v, today);
+  return serializeProgramSettings({ ...s, status: s.status ?? "aktif", days: s.days ?? defaultDays(s.runsPerWeek) });
+};
+
 export const MIGRATIONS: readonly Migration[] = [
   {
     to: 1,
@@ -70,6 +88,15 @@ export const MIGRATIONS: readonly Migration[] = [
         if (clean !== undefined) out[name] = clean;
       }
       return out;
+    },
+  },
+  {
+    to: 2,
+    since: "1.4.0",
+    title: "Program: status eksplisit (aktif) dan hari disarankan dari jadwal sekarang; program lain di `others`",
+    up(parts, { today }) {
+      if (!("program" in parts) || parts.program === null || parts.program === undefined) return parts;
+      return { ...parts, program: programUp14(parts.program, today) };
     },
   },
 ];
