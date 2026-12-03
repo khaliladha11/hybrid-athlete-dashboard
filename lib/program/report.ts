@@ -43,6 +43,8 @@ export interface ReportProgram {
   baseline?: ProgramBaseline;
   recap?: ProgramRecap;
   status: ProgramStatus | "legacy";
+  /** Status tersimpan; selain `aktif`, riwayat berhenti di jeda terakhir (sama dengan konsumen). Kosong = aktif. */
+  stored?: "aktif" | "nonaktif" | "diarsipkan";
 }
 
 export interface ReportPrediction {
@@ -97,12 +99,13 @@ const inPause = (date: string, pauses: ProgramPause[] = []) => pauses.some((p) =
 export function reportEnd(p: ReportProgram): string {
   const afterRace = addDays(p.raceDate, 1);
   if (p.status === "legacy") return p.endedAt ?? afterRace;
-  if (p.endedAt) return p.endedAt < afterRace ? p.endedAt : afterRace;
-  if (p.status === "diarsipkan") {
-    const last = (p.pauses ?? []).map((x) => x.from).sort().at(-1);
-    if (last && last < afterRace) return last;
+  let end = p.endedAt && p.endedAt < afterRace ? p.endedAt : afterRace;
+  // Tidak aktif: riwayat sampai jeda terakhir; tidak pernah aktif (tanpa jeda) = tanpa riwayat (consumer.ts).
+  if ((p.stored ?? "aktif") !== "aktif") {
+    const cut = (p.pauses ?? []).map((x) => x.from).sort().at(-1) ?? p.activeFrom ?? p.startDate;
+    if (cut < end) end = cut;
   }
-  return afterRace;
+  return end;
 }
 
 const isFinished = (p: ReportProgram, end: string, today: string) => p.status === "legacy" || p.status === "selesai" || p.status === "diarsipkan" || today >= end;
@@ -216,7 +219,9 @@ export function computeRecap(i: Omit<ReportInput, "locale">): ProgramRecap {
  */
 export function canFreeze(p: ReportProgram, dataFrom: string, today: string): boolean {
   if (p.status === "legacy" || p.recap) return false;
-  return isFinished(p, reportEnd(p), today) && dataFrom <= (p.activeFrom ?? p.startDate);
+  const start = p.activeFrom ?? p.startDate;
+  const end = reportEnd(p);
+  return end > start && isFinished(p, end, today) && dataFrom <= start;
 }
 
 /** Laporan lengkap: rekap (dibekukan bila ada), posisi minggu, perkiraan, dan Catatan Gita. */
@@ -245,7 +250,8 @@ export function programReport(i: ReportInput): ProgramReport {
   };
 
   const thisWeek = currentWeek ? i.sessions.find((s) => s.week === currentWeek && (s.kind === "long" || s.kind === "race")) : undefined;
-  const notes = gitaNotes({ recap, phase, weeksTotal, currentWeek, start, prediction, race: raceLabel(p, i.locale), planLongKm: thisWeek?.km, locale: i.locale });
+  const neverActive = end <= start;
+  const notes = neverActive ? [PROGRAM_REPORT[i.locale].notes.neverActive] : gitaNotes({ recap, phase, weeksTotal, currentWeek, start, prediction, race: raceLabel(p, i.locale), planLongKm: thisWeek?.km, locale: i.locale });
   return { recap, frozen: !!p.recap, phase, weeksTotal, ...(currentWeek ? { currentWeek } : {}), ...(missingDataBefore ? { missingDataBefore } : {}), prediction, notes };
 }
 
@@ -275,7 +281,8 @@ export function gitaNotes(a: {
   out.push(paused > 0 ? `${first} ${t.paused(paused)}` : first);
 
   const ranked = recap.kinds.filter((k) => k.total >= 2).sort((x, y) => y.done / y.total - x.done / x.total || REPORT_KINDS.indexOf(x.kind) - REPORT_KINDS.indexOf(y.kind));
-  if (ranked.length) {
+  // Tanpa satu pun sesi terpenuhi, kalimat konsistensi tidak bermakna.
+  if (ranked.length && ranked[0].done > 0) {
     const best = ranked[0];
     const worst = ranked.at(-1)!;
     const bestR = best.done / best.total;

@@ -75,6 +75,18 @@ describe("rumus kelengkapan", () => {
     const r = computeRecap(input({ today: "2026-01-21", program: { ...PROGRAM, status: "nonaktif", pauses: [{ from: mon(2) }] } }));
     expect(r.weeks.map((w) => w.state)).toEqual(["lewat", "jeda", "jeda"]);
     expect(r.counts.belum).toBe(4);
+    // Status tersimpan nonaktif: laporan berhenti di awal jeda, seperti riwayat di konsumen.
+    const off = computeRecap(input({ today: "2026-01-21", program: { ...PROGRAM, status: "nonaktif", stored: "nonaktif", pauses: [{ from: mon(2) }] } }));
+    expect(off.weeks.map((w) => w.week)).toEqual([1]);
+  });
+
+  it("tidak pernah aktif: tanpa sesi yang dihitung walau Hari H lewat, tidak dibekukan", () => {
+    const never: ReportProgram = { ...PROGRAM, status: "selesai", stored: "nonaktif" };
+    const r = programReport(input({ today: "2026-03-01", program: never }));
+    expect(r.recap.pct).toBeNull();
+    expect(r.recap.weeks).toEqual([]);
+    expect(r.notes).toEqual(["Program ini belum pernah aktif, jadi belum ada sesi yang dihitung."]);
+    expect(canFreeze(never, "2025-12-01", "2026-03-01")).toBe(false);
   });
 
   it("di luar jangkauan data: TANPA DATA, tidak dihitung, ada keterangan", () => {
@@ -170,7 +182,10 @@ describe("perkiraan & Catatan Gita", () => {
 
   it("program belum mulai dan program selesai", () => {
     expect(programReport(input({ today: "2026-01-01" })).notes[0]).toBe("Program 3 minggu mulai 5 Jan.");
-    expect(programReport(input({ today: "2026-02-01" })).notes[0]).toBe("Program 3 minggu selesai 25 Jan, kelengkapan 0%.");
+    const done = programReport(input({ today: "2026-02-01" })).notes;
+    expect(done[0]).toBe("Program 3 minggu selesai 25 Jan, kelengkapan 0%.");
+    // Tidak ada yang terpenuhi: tanpa kalimat "paling konsisten".
+    expect(done).toHaveLength(1);
   });
 });
 
