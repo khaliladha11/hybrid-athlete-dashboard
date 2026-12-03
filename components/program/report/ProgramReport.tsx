@@ -21,6 +21,7 @@ import type { Activity } from "@/lib/intervals/types";
 import { useAthleteSettings } from "@/lib/settings-store";
 import { useStSessions } from "@/lib/st-session-store";
 import type { ProgramRecap } from "@/lib/program/recap";
+import { ShareProgramButton } from "./ShareProgram";
 import { WeeklyCompletionChart } from "./WeeklyCompletionChart";
 
 interface Target {
@@ -216,6 +217,8 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
         )}
         {!pr.startSec && <p className="mt-1 text-[13px] text-muted">{t.prediction.noBaseline}</p>}
       </Card>
+
+      <ShareProgramButton report={report} program={p} />
 
     </div>
   );
