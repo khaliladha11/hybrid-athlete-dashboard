@@ -87,6 +87,15 @@ export const PROGRAM_REPORT = dict(
       st: "Sesi ST",
       change: "Perubahan perkiraan",
     },
+    card: {
+      label: (race: string, weeks: number) => `PROGRAM ${race} · ${weeks} MINGGU`,
+      completion: "KELENGKAPAN",
+      km: "KM LARI",
+      st: "SESI ST",
+      change: "PERKIRAAN",
+      same: "SAMA",
+      aria: (pct: string, weeks: number, km: string, st: number) => `Rekap program: kelengkapan ${pct}, ${weeks} minggu, lari ${km} km, ${st} sesi ST.`,
+    },
   },
   {
     meta: "Program report · Hybrid Athlete",
@@ -169,6 +178,15 @@ export const PROGRAM_REPORT = dict(
       run: "Running",
       st: "ST sessions",
       change: "Estimate change",
+    },
+    card: {
+      label: (race, weeks) => `${race} PROGRAM · ${weeks} ${weeks === 1 ? "WEEK" : "WEEKS"}`,
+      completion: "COMPLETION",
+      km: "RUN KM",
+      st: "ST SESSIONS",
+      change: "ESTIMATE",
+      same: "SAME",
+      aria: (pct, weeks, km, st) => `Program recap: ${pct} complete, ${weeks} ${weeks === 1 ? "week" : "weeks"}, ${km} km run, ${st} ST ${st === 1 ? "session" : "sessions"}.`,
     },
   },
 );
