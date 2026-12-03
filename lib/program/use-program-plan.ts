@@ -69,7 +69,7 @@ export interface ProgramPlan {
    * Riwayat: arsip lama 0.13.3 (`legacy`) dan program lain 1.4.0 (`other`), hanya sesi sebelum program itu berhenti;
    * statusnya ada di `results`.
    */
-  archived: { archive: ArchivedProgram; source: "legacy" | "other"; program: Program; sessions: PlannedSession[] }[];
+  archived: { archive: ArchivedProgram; source: "legacy" | "other"; program: Program; sessions: PlannedSession[]; allSessions: PlannedSession[] }[];
   reset: () => void;
   program: Program | null;
   /** Status program utama (1.4.0); `null` bila belum ada program tersimpan. */
@@ -82,6 +82,8 @@ export interface ProgramPlan {
   allSessions: PlannedSession[];
   results: Map<string, SessionResult>;
   activities: Activity[];
+  /** Tanggal awal aktivitas yang tersedia (laporan program 1.4.0: sesi sebelumnya tidak bisa dinilai). */
+  dataFrom: string;
   baseLongRunKm?: number;
   loading: boolean;
   error?: IntervalsError;
@@ -134,7 +136,7 @@ export function useProgramPlan({ activities, oldest, today }: { activities: Acti
   const archived = useMemo(() => {
     const legacy = settings.archived.flatMap((a) => {
       const built = buildPlan(a, a.baseLongRunKm, p, locale);
-      return built ? [{ archive: a, source: "legacy" as const, program: built.program, sessions: built.sessions.filter((s) => s.plannedDate < a.endedAt) }] : [];
+      return built ? [{ archive: a, source: "legacy" as const, program: built.program, sessions: built.sessions.filter((s) => s.plannedDate < a.endedAt), allSessions: built.sessions.filter((s) => s.plannedDate < a.endedAt) }] : [];
     });
     // Program lain (1.4.0): riwayat sampai jeda; yang belum pernah aktif tidak punya riwayat.
     const others = (settings.others ?? []).flatMap((o) => {
@@ -154,7 +156,7 @@ export function useProgramPlan({ activities, oldest, today }: { activities: Acti
         ...(o.activeFrom ? { activeFrom: o.activeFrom } : {}),
         ...(oBase !== undefined ? { baseLongRunKm: oBase } : {}),
       };
-      return [{ archive, source: "other" as const, program: built.program, sessions: visibleSessions(built.sessions, o, today) }];
+      return [{ archive, source: "other" as const, program: built.program, sessions: visibleSessions(built.sessions, o, today), allSessions: built.sessions }];
     });
     return [...legacy, ...others];
   }, [settings.archived, settings.others, all, today, p, locale]);
@@ -199,6 +201,7 @@ export function useProgramPlan({ activities, oldest, today }: { activities: Acti
     allSessions,
     results,
     activities: all,
+    dataFrom: fetched?.ok && needOldest ? needOldest : oldest,
     baseLongRunKm: base,
     loading,
     ...(fetched && !fetched.ok ? { error: fetched.error } : {}),
