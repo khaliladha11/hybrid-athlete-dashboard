@@ -4,6 +4,9 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Diperbaiki
+- Pemilih Hari H di Program: bulan yang cukup 4 atau 5 baris (mis. Februari 2027 yang mulai Senin) tidak lagi menampilkan baris kosong berisi hari bulan lain saja. Baris itu tidak punya sel terbaca untuk pembaca layar (axe `aria-required-children`).
+
 ## [1.3.1] · 2026-11-20 · Patch keamanan
 
 ### Keamanan

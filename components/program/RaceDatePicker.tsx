@@ -44,7 +44,9 @@ export function RaceDatePicker({
   const [month, setMonth] = useState(() => monthStart(value > earliestDate ? value : earliestDate));
   const first = startOfWeekMonday(month);
   const days = Array.from({ length: 42 }, (_, i) => addDays(first, i));
-  const rows = days[35].slice(0, 7) === month.slice(0, 7) ? 6 : 5;
+  // Hanya baris yang berisi tanggal bulan ini (4 sampai 6). Februari yang mulai Senin cukup 4 baris; baris berisi
+  // hari bulan lain saja akan tanpa sel terbaca (axe aria-required-children).
+  const rows = Math.ceil((days.findLastIndex((d) => d.slice(0, 7) === month.slice(0, 7)) + 1) / 7);
   const canPrev = month > monthStart(earliestDate);
   const nav = "pressable flex h-11 w-11 items-center justify-center rounded-control text-[18px] text-ink hover:bg-subtle disabled:text-faint disabled:hover:bg-transparent";
 
