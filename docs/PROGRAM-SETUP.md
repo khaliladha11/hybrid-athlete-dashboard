@@ -40,7 +40,7 @@ interface StoredProgram {
   status: ProgramStatus;
   event: {
     name: string;             // nama acara, maks 60 karakter
-    race: RaceTarget;         // 5k | 10k | hm | fm (jarak custom: lihat §11 Q1)
+    race: RaceTarget;         // 5k | 10k | hm | fm; jarak custom memakai templat terdekat ke atas (§11 Q1)
     customKm?: number;        // 2–43, hanya bila jarak custom
     raceDate: string;         // Hari H, YYYY-MM-DD
     startTime?: string;       // HH:mm
@@ -85,7 +85,7 @@ interface ProgramSection {
 - Wizard juga dipakai untuk "Duplikat dengan tanggal baru" dan "Susun ulang dari minggu ini" (§4.2): langkah terisi dari program sumber.
 
 **Langkah 1 · Acara**
-- Nama acara (teks, wajib), jarak (5K / 10K / HM / FM / custom 2–43 km, lihat §11 Q1), Hari H (tanggal + jam start; zona bawaan WIB, bisa diganti), lokasi (opsional), target waktu (`TimePicker` yang sudah ada).
+- Nama acara (teks, wajib), jarak (5K / 10K / HM / FM / custom 2–43 km; custom memakai rencana jarak standar terdekat ke atas dengan label "memakai rencana {jarak}", §11 Q1), Hari H (tanggal + jam start; zona bawaan WIB, bisa diganti), lokasi (opsional), target waktu (`TimePicker` yang sudah ada).
 - Toggle **Jadikan program aktif** (bawaan menyala). Bila sudah ada program aktif, di bawahnya tertulis "Program {nama} akan dinonaktifkan" dan konfirmasi muncul saat "Buat program".
 - Hari H yang sudah lewat ditolak dengan alasan.
 
@@ -200,8 +200,8 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 
 | Versi | Isi |
 | --- | --- |
-| **1.4.0** | Daftar program dengan satu program aktif, nonaktif/aktif/akhiri/arsip, migrasi & sinkron; wizard 6 langkah; Laporan program; hari disarankan dari wizard |
-| 1.4.x (opsional) | Ekspor PNG Laporan program; jarak custom bila Q1 disetujui |
+| **1.4.0** | Daftar program dengan satu program aktif, nonaktif/aktif/akhiri/arsip, migrasi & sinkron; wizard 6 langkah termasuk jarak custom (Q1); Laporan program dengan rumus kelengkapan bawaan (Q3); hari disarankan dari wizard |
+| 1.4.x (opsional) | Ekspor PNG Laporan program |
 
 ## 9. Di luar cakupan
 
@@ -223,9 +223,11 @@ Semua modul baru murni (tanpa I/O, tanggal dari parameter, WIB lewat `lib/date.t
 
 ## 11. Pertanyaan terbuka
 
-| # | Pertanyaan | Usulan |
+> 2026-12-03: Q1 dan Q3 **disetujui pemilik** sesuai usulan. Q2 dan Q4 tetap catatan implementasi.
+
+| # | Pertanyaan | Usulan / keputusan |
 | --- | --- | --- |
-| Q1 | Jarak custom 2–43 km butuh templat fase, long run puncak, dan taper. Tabel 0.13.3 hanya untuk 5K/10K/HM/FM | Pakai templat jarak standar terdekat **ke atas** (≤ 5 → 5K, ≤ 10 → 10K, ≤ 21,1 → HM, lainnya FM), prediksi dengan invers VDOT untuk jarak sebenarnya, dan label "memakai rencana {jarak standar}". Ini pemetaan, bukan aturan baru, tapi tetap butuh persetujuan pemilik. Bila tidak disetujui: custom ditunda ke 1.4.x |
+| Q1 | Jarak custom 2–43 km butuh templat fase, long run puncak, dan taper. Tabel 0.13.3 hanya untuk 5K/10K/HM/FM | Pakai templat jarak standar terdekat **ke atas** (≤ 5 → 5K, ≤ 10 → 10K, ≤ 21,1 → HM, lainnya FM), prediksi dengan invers VDOT untuk jarak sebenarnya, dan label "memakai rencana {jarak standar}". Pemetaan, bukan aturan baru. **Disetujui 2026-12-03**, masuk 1.4.0. Test: batas 5 / 10 / 21,1 km, 2 dan 43 km, prediksi memakai jarak sebenarnya |
 | Q2 | Kalori: field aktivitas intervals.icu perlu dipastikan dari API (jangan menebak) | Bila tidak tersedia atau kosong untuk sebagian besar aktivitas, baris kalori tidak dibuat |
-| Q3 | Kelengkapan: minggu nonaktif dan sesi `dilewati` | Bawaan seperti §4.3. Alternatif A: `dilewati` keluar dari penyebut, sama dengan tren kepatuhan Insight (0.15.1). Alternatif B: bobot menit (long run lebih berat dari easy). Rekomendasi: bawaan + rincian dilewati di bawah bar, karena paling mudah dijelaskan |
+| Q3 | Kelengkapan: minggu nonaktif dan sesi `dilewati` | Bawaan seperti §4.3. Alternatif A: `dilewati` keluar dari penyebut, sama dengan tren kepatuhan Insight (0.15.1). Alternatif B: bobot menit (long run lebih berat dari easy). Rekomendasi: bawaan + rincian dilewati di bawah bar, karena paling mudah dijelaskan. **Disetujui 2026-12-03:** rumus bawaan, minggu jeda keluar dari penyebut, rincian dilewati di bawah bar |
 | Q4 | Jam start & zona waktu acara di luar WIB | Hanya untuk tampilan dan hitung mundur; minggu program tetap WIB |
