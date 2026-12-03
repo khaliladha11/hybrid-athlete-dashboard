@@ -110,7 +110,7 @@ export const PROGRAM_SETUP = dict(
       tomorrow: "Besok",
       other: "Tanggal lain",
       date: "Tanggal mulai",
-      line: (monday: string, first: string) => `Minggu 1 mulai Senin ${monday}. Sesi pertama dihitung sejak ${first}.`,
+      line: (monday: string, first: string) => `Minggu 1 mulai ${monday}. Sesi pertama dihitung sejak ${first}.`,
     },
     target: {
       goalVsNow: (goal: string, req: string) => `Target ${goal} butuh VDOT ${req}.`,
@@ -182,6 +182,8 @@ export const PROGRAM_SETUP = dict(
       today: "Hari H hari ini",
       assessment: "Penilaian awal",
       cycle: "Satu siklus penuh",
+      editNote: "Target waktu tersimpan otomatis. Jarak, Hari H, dan hari latihan diganti lewat Susun ulang dari minggu ini.",
+      rebuild: "Susun ulang dari minggu ini",
     },
     notice: {
       switched: (b: string, a: string) => `${b} dinonaktifkan karena ${a} diaktifkan di perangkat lain.`,
@@ -294,7 +296,7 @@ export const PROGRAM_SETUP = dict(
       tomorrow: "Tomorrow",
       other: "Another date",
       date: "Start date",
-      line: (monday, first) => `Week 1 starts Monday ${monday}. The first session counts from ${first}.`,
+      line: (monday, first) => `Week 1 starts ${monday}. The first session counts from ${first}.`,
     },
     target: {
       goalVsNow: (goal, req) => `A ${goal} goal needs VDOT ${req}.`,
@@ -366,6 +368,8 @@ export const PROGRAM_SETUP = dict(
       today: "Race day is today",
       assessment: "Starting assessment",
       cycle: "Full cycle",
+      editNote: "The goal time saves automatically. Change distance, race day, or training days with Rebuild from this week.",
+      rebuild: "Rebuild from this week",
     },
     notice: {
       switched: (b, a) => `${b} was deactivated because ${a} was activated on another device.`,
