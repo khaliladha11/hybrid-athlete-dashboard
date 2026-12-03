@@ -22,6 +22,7 @@ const ROLE: Record<CardRole, string> = {
   faint: "fill-ink opacity-30",
   rule: "fill-ink opacity-25",
   brand: "fill-brand",
+  brandDim: "fill-brand opacity-45",
   ride: "fill-info",
 };
 const STROKE: Partial<Record<CardRole, string>> = { ink: "stroke-ink", dim: "stroke-ink opacity-50" };

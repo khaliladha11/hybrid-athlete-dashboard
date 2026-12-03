@@ -118,7 +118,8 @@ export function barHeights(days: WeekRunDay[], max = BAR_MAX, min = BAR_MIN): (n
 
 /** Peran warna: diterjemahkan ke token tema (layar) atau warna tetap (ekspor). */
 /** `ride` (1.3.0): biru data sepeda di kartu latihan. */
-export type CardRole = "ink" | "dim" | "faint" | "rule" | "brand" | "ride";
+/** `brandDim` (1.4.0) = oranye redup, mis. sesi sebagian di kartu rekap program. */
+export type CardRole = "ink" | "dim" | "faint" | "rule" | "brand" | "brandDim" | "ride";
 /** Arsir indoor (1.3.0): garis terang di atas warna olahraga, atau garis tinta (strength). */
 export type CardHatch = "light" | "ink";
 export type CardFont = "display" | "sans" | "mono";

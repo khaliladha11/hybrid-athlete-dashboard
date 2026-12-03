@@ -8,6 +8,7 @@
 import { CARD_BLOCK, CARD_W, STORY_H, cardElements, type CardElement, type CardFont, type CardLang, type CardRole, type WeekRunModel } from "./week-run-card";
 import { TRAINING_BLOCK, trainingCardElements } from "./weekly/training-card";
 import type { TrainingWeek } from "./weekly/training-week";
+import { PROGRAM_BLOCK, programCardElements, type ProgramCardModel } from "./program/recap-card";
 
 export type ExportFormat = "story" | "feed";
 export type InkOption = "light" | "dark";
@@ -79,7 +80,7 @@ export const EXPORT_FONT: Record<CardFont, string> = {
   mono: "'HA Geist Mono', ui-monospace, Menlo, monospace",
 };
 
-const OPACITY: Record<CardRole, number> = { ink: 1, brand: 1, ride: 1, dim: 0.5, faint: 0.3, rule: 0.28 };
+const OPACITY: Record<CardRole, number> = { ink: 1, brand: 1, brandDim: 0.45, ride: 1, dim: 0.5, faint: 0.3, rule: 0.28 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -94,7 +95,7 @@ function fontStyle(font: CardFont): string {
 
 type Ink = (typeof INKS)[InkOption];
 
-const colorOf = (role: CardRole, ink: Ink) => (role === "brand" ? BRAND_HEX : role === "ride" ? ink.ride : ink.ink);
+const colorOf = (role: CardRole, ink: Ink) => (role === "brand" || role === "brandDim" ? BRAND_HEX : role === "ride" ? ink.ride : ink.ink);
 
 /** Atribut `fill` (+ `fill-opacity` untuk peran redup). */
 function paint(role: CardRole, ink: Ink): string {
@@ -168,4 +169,15 @@ export function cardSvg(model: WeekRunModel, opts: ShareOptions, fontCss = ""): 
 /** Kartu "Minggu ini · latihan" (1.3.0) sebagai SVG transparan. */
 export function trainingCardSvg(week: TrainingWeek, opts: ShareOptions, fontCss = ""): string {
   return svgDocument(trainingCardElements(week, opts.lang, { watermark: opts.watermark }), opts, trainingOffsetY(opts.format), fontCss);
+}
+
+/** Kartu rekap program (1.4.0): blok konten dipusatkan di story dan feed. */
+export const programOffsetY = (format: ExportFormat) => Math.round(EXPORT_SIZES[format].h / 2 - (PROGRAM_BLOCK.y + PROGRAM_BLOCK.h / 2));
+
+/** Nama file rekap program: hybrid-athlete-program-{id}.png (id dibersihkan). */
+export const programFileName = (id: string) => `hybrid-athlete-program-${id.replace(/[^\w.-]/g, "-").slice(0, 80)}.png`;
+
+/** Kartu "Rekap program" (1.4.0) sebagai SVG transparan. */
+export function programCardSvg(model: ProgramCardModel, opts: ShareOptions, fontCss = ""): string {
+  return svgDocument(programCardElements(model, opts.lang, { watermark: opts.watermark }), opts, programOffsetY(opts.format), fontCss);
 }
