@@ -10,6 +10,7 @@ import { forgetSent, sendToCalendar, useSent } from "@/lib/intervals/send-store"
 import { useLocale, useT } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/format";
 import { INTERVALS } from "@/lib/i18n/messages/intervals";
+import { PROGRAM_REPORT } from "@/lib/i18n/messages/program-report";
 import { PROGRAM_SETUP } from "@/lib/i18n/messages/program-setup";
 import { PREF_KEYS } from "@/lib/preference-keys";
 import { useStoredString } from "@/lib/preferences";
@@ -120,6 +121,7 @@ function Row({
   onConfirm: () => void;
 }) {
   const t = useT(PROGRAM_SETUP).list;
+  const report = useT(PROGRAM_REPORT).open;
   const panel = useId();
   const tone = STATUS_TONE[e.status];
   const href = (mode: "rebuild" | "duplicate") => `/program/baru?mode=${mode}&from=${encodeURIComponent(e.id)}`;
@@ -156,6 +158,9 @@ function Row({
           ) : (
             <div className="grid gap-2">
               {e.status === "selesai" && <p className="text-[13px] text-muted">{t.afterRace}</p>}
+              <Link href={`/program/laporan?id=${encodeURIComponent(e.id)}`} className={`${BUTTON.base} ${BUTTON.secondary}`}>
+                {report}
+              </Link>
               {e.status === "nonaktif" && (
                 <button type="button" onClick={() => onAsk("activate")} className={`${BUTTON.base} ${BUTTON.secondary}`}>
                   {t.activate}

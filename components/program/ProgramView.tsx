@@ -15,6 +15,7 @@ import { assess } from "@/lib/program/assessment";
 import { programIdOf } from "@/lib/program/settings";
 import { programName, weekRows } from "@/lib/program/wizard-view";
 import { PROGRAM_SETUP } from "@/lib/i18n/messages/program-setup";
+import { PROGRAM_REPORT } from "@/lib/i18n/messages/program-report";
 import { PHASE_STYLE } from "./phase-style";
 import { PlanOverviewChart } from "./PlanOverviewChart";
 import { ProgramList, SwitchNotice } from "./ProgramList";
@@ -63,6 +64,7 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
   })();
   const countdown = program && plan.saved ? countdownText(program, today, locale) : null;
   const ts = useT(PROGRAM_SETUP);
+  const tr = useT(PROGRAM_REPORT);
   // Program utama tampil penuh bila aktif, atau selesai (riwayat & tawaran catat hasil lomba).
   const showDetail = plan.saved && (plan.status === "aktif" || plan.status === "selesai");
   // Penilaian awal dari kondisi yang dibekukan saat program dibuat lewat wizard.
@@ -119,6 +121,11 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
               <Fact label={t.duration} value={`${program.weeks.length}`} sub={t.weeks} />
             </div>
             {countdown && <p className="t-label tabular mt-3 text-ink">{countdown}</p>}
+            {plan.saved && (
+              <Link href={`/program/laporan?id=${encodeURIComponent(programIdOf(settings))}`} className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-brand-ink hover:underline">
+                {tr.open}
+              </Link>
+            )}
 
             <PhaseBar weeks={program.weeks} current={current} />
 
