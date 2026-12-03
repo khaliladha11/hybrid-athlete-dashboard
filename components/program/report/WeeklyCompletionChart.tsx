@@ -80,7 +80,7 @@ function Bars({ weeks, aria, scroll, labels }: { weeks: ReportWeek[]; aria: stri
                   </text>
                 </>
               ) : (
-                <text x={cx} y={base - 8} textAnchor="end" transform={`rotate(-90 ${cx} ${base - 8})`} dy="0.35em" className="fill-muted font-mono text-[10px] uppercase tracking-[0.08em]">
+                <text x={cx} y={base - 8} textAnchor="start" transform={`rotate(-90 ${cx} ${base - 8})`} dy="0.35em" className="fill-muted font-mono text-[10px] uppercase tracking-[0.08em]">
                   {tag ?? "·"}
                 </text>
               )}
