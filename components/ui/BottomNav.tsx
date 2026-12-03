@@ -16,8 +16,8 @@ const ITEMS: { href: string; label: "profile" | "run" | "program" | "strength" |
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT(CHROME).nav;
-  // Onboarding & halaman kunci sandi tampil tanpa navigasi tab.
-  if (pathname.startsWith("/onboarding") || pathname === "/unlock") return null;
+  // Onboarding, halaman kunci sandi, dan wizard program (1.4.0) tampil tanpa navigasi tab.
+  if (pathname.startsWith("/onboarding") || pathname === "/unlock" || pathname.startsWith("/program/baru")) return null;
   return (
     <nav
       aria-label={t.label}

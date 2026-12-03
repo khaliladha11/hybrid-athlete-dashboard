@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { BUTTON, Card } from "@/components/ui/Card";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -9,7 +10,15 @@ import { InsightLink } from "@/components/profile/InsightLink";
 import { addDays, formatDateId, startOfWeekMonday } from "@/lib/date";
 import { DIFFICULTY_LABEL } from "@/lib/generator/types";
 import type { Activity } from "@/lib/intervals/types";
-import { PHASE_LABEL, currentWeekIndex, formatPaceSec, postRaceOffer, weekToText, type Phase, type ProgramWeek } from "@/lib/program";
+import { PHASE_LABEL, currentWeekIndex, formatPaceSec, parseGoal, postRaceOffer, weekToText, type ProgramWeek } from "@/lib/program";
+import { assess } from "@/lib/program/assessment";
+import { programIdOf } from "@/lib/program/settings";
+import { programName, weekRows } from "@/lib/program/wizard-view";
+import { PROGRAM_SETUP } from "@/lib/i18n/messages/program-setup";
+import { PHASE_STYLE } from "./phase-style";
+import { PlanOverviewChart } from "./PlanOverviewChart";
+import { ProgramList, SwitchNotice } from "./ProgramList";
+import { AssessmentView } from "./wizard/StepAssessment";
 import type { SessionResult } from "@/lib/program/compliance";
 import type { PlannedSession } from "@/lib/program/sessions";
 import { predictRaces } from "@/lib/program/prediction";
@@ -25,17 +34,11 @@ import { programDay } from "@/lib/i18n/messages/program-lib";
 import { PROGRAM } from "@/lib/i18n/messages/program";
 import { DAY_MONTH, formatDay, WEEKDAY_LONG } from "@/lib/i18n/format";
 
-/** Warna fase: Base hijau (ringan), Build kuning, Peak merah (paling berat), Taper biru. */
-const PHASE_STYLE: Record<Phase, { fill: string; text: string }> = {
-  prebase: { fill: "bg-line-strong", text: "text-muted" },
-  base: { fill: "bg-success", text: "text-success-ink" },
-  build: { fill: "bg-warning", text: "text-warning-ink" },
-  peak: { fill: "bg-danger", text: "text-danger-ink" },
-  taper: { fill: "bg-info", text: "text-info" },
-};
 
-
-/** Halaman Program: pengaturan target, status sesi per minggu dari aktivitas (0.13), dan rencana semua minggu. */
+/**
+ * Halaman Program: program aktif (header, penilaian awal, grafik satu siklus, minggu ini, semua minggu), lalu daftar
+ * program dengan status & aksi (1.4.0). Tanpa program aktif: ajakan Buat program; konsumen lain berjalan tanpa program.
+ */
 export function ProgramView({ today, activities, oldest, longAdjust }: { today: string; activities: Activity[]; oldest: string; longAdjust?: { km: number; easy: boolean } }) {
   const plan = useProgramPlan({ activities, oldest, today });
   const locale = useLocale();
@@ -59,16 +62,55 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
     return d ? d.seconds / (d.meters / 1000) : undefined;
   })();
   const countdown = program && plan.saved ? countdownText(program, today, locale) : null;
+  const ts = useT(PROGRAM_SETUP);
+  // Program utama tampil penuh bila aktif, atau selesai (riwayat & tawaran catat hasil lomba).
+  const showDetail = plan.saved && (plan.status === "aktif" || plan.status === "selesai");
+  // Penilaian awal dari kondisi yang dibekukan saat program dibuat lewat wizard.
+  const initial = useMemo(() => {
+    const b = settings.baseline;
+    const goalSec = parseGoal(settings.goal);
+    if (!b || !goalSec || !program) return null;
+    return assess({
+      race: settings.race,
+      goalSec,
+      ...(b.weeklyKm4w !== undefined ? { weeklyKm4w: b.weeklyKm4w } : {}),
+      ...(b.longest30dKm !== undefined ? { longest30dKm: b.longest30dKm } : {}),
+      ...(b.vdot !== undefined ? { currentVdot: b.vdot } : {}),
+      completedBefore: settings.completedBefore ?? false,
+      program,
+      stSessions: plan.allSessions.filter((s) => s.kind === "st-lower" || s.kind === "st-upper").length,
+    });
+  }, [settings, program, plan.allSessions]);
+  // Minggu lewat yang semua sesinya terpenuhi: oranye di grafik siklus.
+  const doneWeeks = useMemo(() => {
+    const out = new Set<number>();
+    if (!program || !showStatus) return out;
+    for (const w of program.weeks) {
+      if (w.index >= current && current > 0) continue;
+      const list = plan.sessions.filter((s) => s.week === w.index && s.override?.action !== "skip");
+      if (list.length && list.every((s) => plan.results.get(s.id)?.status === "terpenuhi")) out.add(w.index);
+    }
+    return out;
+  }, [program, showStatus, current, plan.sessions, plan.results]);
 
   return (
     <div className="space-y-4">
-      <TargetForm key={`${plan.saved}-${settings.id ?? ""}-${settings.race}-${settings.startDate}-${settings.raceDate}`} plan={plan} today={today} />
+      <SwitchNotice plan={plan} today={today} />
+      {!showDetail && (
+        <Card title={ts.active.none} tour="program-target">
+          <p className="text-[14px] text-ink">{ts.active.noneBody}</p>
+          <Link href="/program/baru" className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} mt-4 w-full`}>
+            {ts.list.create}
+          </Link>
+        </Card>
+      )}
 
-      {program && (
+      {showDetail && program && (
         <>
           {plan.saved && postRaceOffer(program, athlete.raceResults, today) && <PostRaceOffer program={program} />}
           <Card
-            title={program.spec.label}
+            tour="program-target"
+            title={programName(settings)}
             action={<span className={pillClasses(current ? "success" : "danger")}>{current ? t.week(current, program.weeks.length) : today < startDate ? t.notStarted : t.finished}</span>}
           >
             <div className="grid grid-cols-3 gap-x-3 gap-y-3">
@@ -102,6 +144,16 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
               </div>
             )}
           </Card>
+
+          {plan.status === "aktif" && <TargetForm key={programIdOf(settings)} plan={plan} />}
+
+          {initial && (
+            <Card title={ts.active.assessment}>
+              <AssessmentView a={initial} race={settings.race} />
+            </Card>
+          )}
+
+          <PlanOverviewChart title={ts.active.cycle} rows={weekRows(program)} raceDate={program.raceDate} current={current || undefined} done={doneWeeks} />
 
           {currentWeek && (
             <div id="minggu-ini" className="scroll-mt-4">
@@ -159,10 +211,10 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
             </ul>
           </Card>
 
-          {plan.archived.length > 0 && showStatus && (
+          {plan.archived.some((a) => a.sessions.length > 0) && showStatus && (
             <Card title={t.previous} flush className="!pb-1">
               <ul className="divide-y divide-line">
-                {[...plan.archived].reverse().map((a) => {
+                {plan.archived.filter((a) => a.sessions.length > 0).reverse().map((a) => {
                   const weeks = a.program.weeks.filter((w) => a.sessions.some((s) => s.week === w.index));
                   const done = a.sessions.filter((s) => plan.results.get(s.id)?.status === "terpenuhi").length;
                   return (
@@ -202,6 +254,8 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
           </Card>
         </>
       )}
+
+      <ProgramList plan={plan} today={today} />
     </div>
   );
 }
