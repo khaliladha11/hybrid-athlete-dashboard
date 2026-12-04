@@ -4,6 +4,25 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.1] · 2026-12-04 · Perangkat baru memulihkan data
+
+Perbaikan atas laporan pemilik: membuka aplikasi di desktop setelah ponsel sudah terpasang memulai seluruh onboarding dari awal, padahal datanya ada.
+
+### Diperbaiki
+- Browser atau perangkat baru dengan sinkron aktif kini bertanya ke server sebelum memutuskan: data ditemukan → dipulihkan dan langsung ke Profil dengan catatan "Data dipulihkan dari perangkat lain" (disclaimer saja bila versinya lebih baru); server kosong → wizard biasa. Wizard tidak lagi sempat tampil dan bisa diketuk sebelum sinkron pertama selesai.
+- Tanpa sinkron, langkah 1 menjelaskan bahwa data ada di perangkat lain dan menawarkan **Impor cadangan dari perangkat lain** dan **Aktifkan sinkron**, di samping **Mulai dari awal**.
+- Perangkat yang onboarding-nya belum selesai tidak pernah menulis ke server dan tidak menerapkan data server di latar, sehingga isian wizard setengah jadi tidak bisa menimpa profil, Setting, atau onboarding di ponsel.
+
+### Ditambahkan
+- Kartu **Profilmu ditemukan** di tengah wizard (saat dibuka, tiap pindah langkah, dan saat tab terlihat lagi): **Pulihkan dan lewati pengaturan**.
+- Menyelesaikan wizard dengan sengaja saat server sudah berisi data: ditanya sekali, **Pakai data yang sudah ada** (bawaan) atau **Ganti data di semua perangkat**.
+- `POST /api/sync/replace`: mengganti semua data di server dengan snapshot "Sebelum data diganti" diambil dulu (muncul di Setting › Riwayat cadangan).
+- e2e dua perangkat (dua browser context, Redis tiruan di memori) dan project Playwright `sync`.
+
+### Diubah
+- Kemajuan wizard di tengah jalan tidak lagi disinkron antar perangkat.
+- Keterbatasan yang tersisa: PRD §6 #16.
+
 ## [1.4.0] · 2026-12-03 · Setup program & Laporan program
 
 Atas permintaan pemilik, sesuai [PROGRAM-SETUP.md](docs/PROGRAM-SETUP.md): membuat program seperti wawancara pelatih, tepat satu program aktif, dan laporan untuk setiap program.
