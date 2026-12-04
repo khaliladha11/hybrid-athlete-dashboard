@@ -20,6 +20,11 @@
   <img src="docs/media/preview-readme.webp" width="300" alt="Pratinjau animasi: saran harian Gita dan kartu Minggu ini · latihan di Profil, generator lari lalu Kirim ke jam, mode latihan strength dengan peta otot, program menuju Hari H, dan heatmap otot di Insight">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/16-desktop-profil.jpg" width="640" alt="Tampilan desktop: sidebar dan Profil dua kolom">
+  <img src="docs/screenshots/23-mobile-profil.jpg" width="150" alt="Tampilan ponsel: Profil satu kolom dengan navigasi bawah">
+</p>
+
 <p align="center"><sub>Direkam dari Demo Mode (data fiktif). Galeri lengkap di <a href="docs/GUIDE.md#galeri-screenshot">Panduan</a>.</sub></p>
 
 ## Kenapa app ini

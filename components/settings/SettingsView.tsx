@@ -82,7 +82,10 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
     const update = () => {
       frame = 0;
       if (jumping.current) return;
-      const navBottom = (navRef.current?.getBoundingClientRect().bottom ?? 0) + 24;
+      // Nav horizontal (ponsel): ambang = bawah nav lengket. Nav vertikal (desktop, 1.5.1): ambang tetap dekat tepi atas.
+      const ul = navRef.current?.querySelector("ul");
+      const vertical = !!ul && getComputedStyle(ul).flexDirection === "column";
+      const navBottom = vertical ? 96 : (navRef.current?.getBoundingClientRect().bottom ?? 0) + 24;
       let current: SectionId = SECTIONS[0][0];
       for (const [id] of SECTIONS) {
         const el = document.getElementById(id);
@@ -140,22 +143,25 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
   // Highlight = overlay terpisah (key baru tiap lompatan) supaya animasi bisa diulang
   // tanpa me-remount kartu — isian yang sedang diketik tidak hilang.
   const section = (id: SectionId, children: React.ReactNode) => (
-    <div id={id} className="relative scroll-mt-[calc(env(safe-area-inset-top)+4.25rem)]">
+    <div id={id} className="relative scroll-mt-[calc(env(safe-area-inset-top)+4.25rem)] @[56rem]:scroll-mt-6">
       {children}
       {flash?.id === id && <span key={flash.key} aria-hidden className="section-flash" />}
     </div>
   );
 
   return (
+    <div className="@container">
     <div className="space-y-4">
       {/* Langkah onboarding yang dilewati, di luar navigasi bagian (tidak ikut scroll spy). */}
       <PendingCard />
+      {/* Desktop (1.6.0, lebar kontainer >= 56rem): daftar bagian vertikal lengket di kiri, konten di kanan. Ponsel: chip horizontal seperti sebelumnya. */}
+      <div className="space-y-4 @[56rem]:grid @[56rem]:grid-cols-[13rem_minmax(0,1fr)] @[56rem]:items-start @[56rem]:gap-8 @[56rem]:space-y-0">
       <nav
         ref={navRef}
         aria-label={t.label}
-        className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 overflow-x-auto bg-bg/95 px-4 py-2 backdrop-blur [scrollbar-width:none]"
+        className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 overflow-x-auto bg-bg/95 px-4 py-2 backdrop-blur [scrollbar-width:none] @[56rem]:top-6 @[56rem]:mx-0 @[56rem]:overflow-visible @[56rem]:bg-transparent @[56rem]:px-0 @[56rem]:py-0 @[56rem]:backdrop-blur-none"
       >
-        <ul className="flex gap-2">
+        <ul className="flex gap-2 @[56rem]:flex-col @[56rem]:gap-1">
           {SECTIONS.map(([id]) => {
             const on = active === id;
             return (
@@ -168,8 +174,8 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
                     e.preventDefault();
                     jumpTo(id);
                   }}
-                  className={`pressable inline-flex min-h-9 items-center rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap ${
-                    on ? "border-brand bg-brand-soft text-brand-ink" : "border-line-strong bg-surface text-ink hover:bg-subtle"
+                  className={`pressable inline-flex min-h-9 items-center rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap @[56rem]:flex @[56rem]:min-h-11 @[56rem]:w-full @[56rem]:rounded-control ${
+                    on ? "border-brand bg-brand-soft text-brand-ink" : "border-line-strong bg-surface text-ink hover:bg-subtle @[56rem]:border-transparent @[56rem]:bg-transparent @[56rem]:text-muted"
                   }`}
                 >
                   {t[id]}
@@ -179,6 +185,7 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
           })}
         </ul>
       </nav>
+      <div className="min-w-0 space-y-4 @[56rem]:max-w-3xl">
       {section("profil", <ProfileSettings settings={settings} onChange={save} />)}
       {section("kondisi", <ConditionsSettings settings={settings} onChange={save} warnings={conditionWarnings(resolved, locale)} />)}
       {section(
@@ -199,6 +206,9 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
         </div>,
       )}
       {section("tentang", <AboutCard version={version} />)}
+      </div>
+      </div>
+    </div>
     </div>
   );
 }

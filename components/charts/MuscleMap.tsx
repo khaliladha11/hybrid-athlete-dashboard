@@ -65,13 +65,13 @@ export function MuscleMap({
   const t = useT(SAFETY).muscles;
   return (
     <div className={className}>
-      <svg viewBox={`0 95 ${727 * 2 + GAP} 1280`} role="img" aria-label={label} className="mx-auto block h-auto w-full max-w-[320px]">
+      <svg viewBox={`0 95 ${727 * 2 + GAP} 1280`} role="img" aria-label={label} className="mx-auto block h-auto w-full max-w-[320px] lg:max-w-[380px]">
         <g strokeWidth={3} strokeLinejoin="round">{view("front", BODY_FRONT)}</g>
         <g strokeWidth={3} strokeLinejoin="round" transform={`translate(${BACK_SHIFT} 0)`}>
           {view("back", BODY_BACK)}
         </g>
       </svg>
-      <div aria-hidden className="mx-auto mt-1 grid max-w-[320px] grid-cols-2 text-center text-[12px] text-muted">
+      <div aria-hidden className="mx-auto mt-1 grid max-w-[320px] grid-cols-2 lg:max-w-[380px] text-center text-[12px] text-muted">
         <span>{t.front}</span>
         <span>{t.back}</span>
       </div>

@@ -29,7 +29,7 @@ export default async function StrengthPage({ searchParams }: { searchParams: Pro
       <SnapshotTime at={new Date().toISOString()} />
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-tight font-semibold">{t.title}</h1>
+          <h1 className="text-[22px] leading-tight font-semibold md:text-[26px]">{t.title}</h1>
           <p className="mt-0.5 text-[13px] text-muted">{t.intro}</p>
         </div>
         <BlockBadge />
@@ -41,9 +41,14 @@ export default async function StrengthPage({ searchParams }: { searchParams: Pro
         {t.equipment}
       </Link>
       <BuyReminderCard />
-      <PrSection />
-      <div className="pt-4">
-        <LogHistory />
+      {/* Desktop: PR dan riwayat berdampingan (lebar kontainer >= 56rem). */}
+      <div className="@container">
+        <div className="grid items-start gap-4 @[56rem]:grid-cols-2 [&>*]:min-w-0">
+          <PrSection />
+          <div className="pt-4 @[56rem]:pt-0">
+            <LogHistory />
+          </div>
+        </div>
       </div>
     </div>
   );

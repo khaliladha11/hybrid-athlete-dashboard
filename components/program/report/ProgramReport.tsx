@@ -123,9 +123,11 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
   const pr = report.prediction;
 
   return (
-    <div className="space-y-4">
-      {back}
-      <header>
+    // Desktop (1.6.0): grid dua kolom dari lebar kontainer 56rem; header, catatan Gita, grafik minggu, dan tombol bagikan selebar penuh.
+    <div className="@container">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[56rem]:grid-cols-2 @[56rem]:items-start [&>*]:min-w-0 @[56rem]:[&>.rep-wide]:col-span-full">
+      <div className="rep-wide">{back}</div>
+      <header className="rep-wide">
         <p className="t-label">{t.title}</p>
         <h1 className="mt-1 text-[22px] leading-tight font-semibold">{name}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -136,12 +138,12 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
       </header>
 
       {plan.loading && (
-        <p className="t-label" aria-live="polite">
+        <p className="t-label rep-wide" aria-live="polite">
           {t.loading}
         </p>
       )}
 
-      <Card kicker={t.gita} tone="tag">
+      <Card kicker={t.gita} tone="tag" className="rep-wide">
         <ul className="space-y-2">
           {report.notes.map((n) => (
             <li key={n} className="text-body text-ink">
@@ -191,7 +193,7 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
         )}
       </Card>
 
-      <WeeklyCompletionChart weeks={recap.weeks} />
+      <WeeklyCompletionChart weeks={recap.weeks} wide />
 
       <Card title={t.prediction.title} action={pr.now ? <ConfidenceChip c={pr.now.confidence} /> : undefined}>
         <StatRow
@@ -218,8 +220,10 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
         {!pr.startSec && <p className="mt-1 text-[13px] text-muted">{t.prediction.noBaseline}</p>}
       </Card>
 
-      <ShareProgramButton report={report} program={p} />
-
+      <div className="rep-wide">
+        <ShareProgramButton report={report} program={p} />
+      </div>
+    </div>
     </div>
   );
 }

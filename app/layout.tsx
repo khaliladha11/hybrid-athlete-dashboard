@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Geist_Mono } from "next/font/google";
 import { AppBar } from "@/components/ui/AppBar";
 import { BottomNav } from "@/components/ui/BottomNav";
+import { AppShell, MainFrame, SkipLink } from "@/components/ui/AppShell";
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
 import { TourProvider } from "@/components/onboarding/Tour";
 import { SyncAgent } from "@/components/sync/SyncAgent";
@@ -84,15 +85,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {isDemoMode() && <DemoBanner />}
         {/* Mode offline (0.16): service worker, banner "Sedang offline", prompt versi baru. */}
         <OfflineAgent />
+        <SkipLink />
+        <AppShell>
         <AppBar />
         {/* Sinkron hanya bila server menyatakan aktif (sandi + database); browser hanya menerima boolean. */}
         <SyncAgent enabled={availability(passcodeConfig(), redisEnv()).sync} />
         <TourProvider>
-          <main className="safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))]">
+          <MainFrame>
             <OnboardingGate syncEnabled={availability(passcodeConfig(), redisEnv()).sync}>{children}</OnboardingGate>
-          </main>
+          </MainFrame>
           <BottomNav />
         </TourProvider>
+        </AppShell>
         </LocaleProvider>
       </body>
     </html>

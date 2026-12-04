@@ -33,7 +33,7 @@ export function OutputShell({
   return (
     <section
       ref={ref}
-      className="scroll-mt-4 rounded-card border border-line bg-surface p-5 shadow-card"
+      className="@container scroll-mt-4 rounded-card border border-line bg-surface p-5 shadow-card"
       aria-live="polite"
     >
       <div key={swapKey} className="swap-in">
@@ -43,7 +43,7 @@ export function OutputShell({
               {kicker ? <Kicker>{kicker}</Kicker> : <span />}
               {tag && <span className={`shrink-0 ${pillClasses(tag.tone)}`}>{tag.label}</span>}
             </div>
-            <h2 className="t-display mt-3 text-ink">{title}</h2>
+            <h2 className="t-display mt-3 text-ink @[40rem]:text-[56px] @[40rem]:leading-[0.95]">{title}</h2>
             {subtitle && <p className="t-label mt-1">{subtitle}</p>}
           </header>
         ) : (
@@ -80,10 +80,10 @@ export function GeneratorActions({
   return (
     <div
       data-tour={tour}
-      className="sticky z-10 rounded-card border border-line bg-surface/95 p-2 shadow-card backdrop-blur"
-      style={{ bottom: "calc(4.25rem + env(safe-area-inset-bottom, 0px))" }}
+      // Ponsel: menempel di atas BottomNav. Tablet (tanpa BottomNav): menempel 1rem dari bawah. Kolom hasil lebar: baris biasa rata kanan.
+      className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] z-10 rounded-card border border-line bg-surface/95 p-2 shadow-card backdrop-blur md:bottom-4 @[61rem]:static @[61rem]:border-0 @[61rem]:bg-transparent @[61rem]:p-0 @[61rem]:shadow-none @[61rem]:backdrop-blur-none"
     >
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 @[61rem]:flex @[61rem]:justify-end">
         <CopyButton
           text={copyText}
           label={copyLabel}

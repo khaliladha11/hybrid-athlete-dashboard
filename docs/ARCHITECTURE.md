@@ -231,6 +231,10 @@ Key `localStorage` (pola `hybrid-athlete.<nama>[.vN]`, di `lib/preference-keys.t
 
 Tanpa database, log dan Setting hanya ada di satu perangkat. Dengan Upstash Redis + sandi aplikasi, data disinkron antar perangkat (0.12.1) dan dicadangkan otomatis tiap hari dengan Riwayat cadangan & Pulihkan (0.12.2). Spesifikasi: [SYNC.md](SYNC.md).
 
+## Layout shell (1.5.0, 1.6.0)
+
+Satu basis kode, tata letak berganti lewat CSS (media dan container query); tanpa deteksi lebar di JS. `app/layout.tsx` memasang `AppShell` (grid: rail 5.5rem di ≥768, sidebar 16rem di ≥1024) yang membungkus `SideNav` (satu `nav`, sticky), `SkipLink`, dan `MainFrame` (`<main id="konten">`). `BottomNav` dan `AppBar` hanya terlihat di bawah 768. Daftar item dan aturan aktif ada di `lib/nav.ts` (`NAV_ITEMS`, `isNavActive`, `hidesBottomNav`, `hidesSideNav`, `contentWidth`); lebar konten dipilih per rute lewat `contentWidth(pathname)`. Token layout ada di `app/globals.css` (diuji `__tests__/layout-tokens.test.ts`). Overlay (`<dialog>`) berganti bentuk lewat CSS: sheet bawah di bawah 1024, panel kanan atau dialog tengah mulai 1024. Aturan lengkap: [DESIGN-SYSTEM §4a](DESIGN-SYSTEM.md).
+
 ## Bahasa (1.2.0)
 
 Dua bahasa, `id` (sumber) dan `en`, tanpa library dan tanpa rute per bahasa.

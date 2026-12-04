@@ -131,21 +131,25 @@ export function InsightView({
   );
 
   return (
-    <div className="space-y-4">
-      <div>
+    // Desktop (1.6.0): grafik dua kolom dari lebar kontainer 56rem, satu kolom di bawahnya. Judul bagian, ringkasan minggu, dan pilihan 6/12 minggu selebar penuh.
+    <div className="@container">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[56rem]:grid-cols-2 @[56rem]:items-start [&>*]:min-w-0 @[56rem]:[&>.ins-wide]:col-span-full">
+      <div className="ins-wide">
         <h1 className="t-display text-brand-ink">{t.title}</h1>
         <p className="mt-1 text-body text-muted">{t.intro}</p>
       </div>
-      {week}
+      <div className="ins-wide empty:hidden">{week}</div>
+      <div className="ins-wide">
       <Segmented
         label={t.range}
         value={weeks}
         options={RANGE_OPTIONS.map((w) => ({ value: w, label: t.weeksOption(w) }))}
         onChange={(v) => setWeeks(v)}
       />
+      </div>
       {activities.ok && <SportTime weeks={sportWeeks} />}
 
-      <h2 className="t-label pt-2 text-ink">{t.sections.run}</h2>
+      <h2 className="t-label ins-wide pt-2 text-ink">{t.sections.run}</h2>
       {wellness.ok ? <Fitness wellness={wellness.data} today={today} weeks={weeks} /> : <SourceError title={t.fitness.title} result={wellness} />}
       {activities.ok ? (
         <>
@@ -159,19 +163,20 @@ export function InsightView({
         <SourceError title={t.runTrends} result={activities} />
       )}
 
-      <h2 className="t-label pt-2 text-ink">{t.sections.strength}</h2>
+      <h2 className="t-label ins-wide pt-2 text-ink">{t.sections.strength}</h2>
       <StrengthVolume rows={stRows} />
       <MuscleHeatmap work={work} today={today} available={available} />
       <PrTrend prs={prs} log={log} capOf={capOf} />
 
-      <h2 className="t-label pt-2 text-ink">{t.sections.body}</h2>
+      <h2 className="t-label ins-wide pt-2 text-ink">{t.sections.body}</h2>
       <CheckinTrend checkins={checkins} today={today} weeks={weeks} />
       <ThresholdCard lines={thresholds} />
       <MonthlyCard summary={monthly} />
 
-      <h2 className="t-label pt-2 text-ink">{t.sections.program}</h2>
+      <h2 className="t-label ins-wide pt-2 text-ink">{t.sections.program}</h2>
       {!plan.loading && <ComplianceTrend rows={compliance} />}
       <ActivityHeatmap activities={acts} stSessions={stSessions} logDates={logDates} today={today} />
+    </div>
     </div>
   );
 }
@@ -186,6 +191,7 @@ function SportTime({ weeks }: { weeks: TrainingWeek[] }) {
   const cell = (m: number) => (m > 0 ? hmm(m) : undefined);
   return (
     <ChartCard
+      wide
       title={t.trend.title}
       summary={s.text}
       drawable={s.drawable}
@@ -239,6 +245,7 @@ function Fitness({ wellness, today, weeks }: { wellness: Wellness[]; today: stri
   const fmt = (v: number | undefined) => (v === undefined ? undefined : num1(v, locale));
   return (
     <ChartCard
+      wide
       title={t.fitness.title}
       summary={s.summary}
       drawable={s.drawable}

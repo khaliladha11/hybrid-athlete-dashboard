@@ -30,10 +30,12 @@ export function Segmented<T extends string | number>({
       <legend id={id} className="t-label mb-2">
         {label}
       </legend>
+      {/* Container query (1.6.0): 4 kolom hanya bila lebar kolomnya cukup, bukan menurut lebar layar. */}
+      <div className="@container">
       <div
         role="radiogroup"
         aria-labelledby={id}
-        className={`grid gap-2 ${wrap ? "grid-cols-2 min-[480px]:grid-cols-4" : ""}`}
+        className={`grid gap-2 ${wrap ? "grid-cols-2 @[26rem]:grid-cols-4" : ""}`}
         style={wrap ? undefined : { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       >
         {options.map((o) => {
@@ -59,6 +61,7 @@ export function Segmented<T extends string | number>({
             </button>
           );
         })}
+      </div>
       </div>
     </fieldset>
   );

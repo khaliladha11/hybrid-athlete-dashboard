@@ -74,6 +74,21 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Layout (1.5.0, DESIGN-SYSTEM 4a): breakpoint tablet 768, desktop 1024, lebar 1440. md/lg = bawaan Tailwind, ditulis ulang
+   supaya satu tempat. Konten maksimal 1120, gutter cair. */
+@theme {
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-wide: 90rem;
+}
+
+:root {
+  --sidebar-w: 16rem;
+  --rail-w: 5.5rem;
+  --content-max: 70rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
 :root {
   --dur-press: 140ms;
   --dur-pop: 180ms;
@@ -357,6 +372,56 @@ body {
     }
   }
 
+  /* Desktop (>=1024, 1.5.0): sheet bukan lagi naik dari bawah. Panel kanan untuk detail gerakan, dialog tengah untuk pratinjau bagikan.
+     Perilaku (showModal, Esc, klik backdrop) tidak berubah; hanya gaya. */
+  @media (min-width: 64rem) {
+    .movement-sheet.movement-sheet--panel {
+      margin: 0 0 0 auto;
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 28rem;
+      border-radius: 24px 0 0 24px;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.25);
+      transform: translateX(100%);
+    }
+    .movement-sheet.movement-sheet--panel[open] {
+      transform: translateX(0);
+    }
+    @starting-style {
+      .movement-sheet.movement-sheet--panel[open] {
+        transform: translateX(100%);
+      }
+    }
+    .movement-sheet.movement-sheet--dialog {
+      margin: auto;
+      max-width: 35rem;
+      border-radius: 24px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    .movement-sheet.movement-sheet--dialog[open] {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .movement-sheet.movement-sheet--dialog[open] {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .movement-sheet.movement-sheet--dialog,
+      .movement-sheet.movement-sheet--dialog[open] {
+        transition:
+          opacity var(--dur-pop) var(--ease-out),
+          transform var(--dur-pop) var(--ease-out),
+          overlay var(--dur-pop) allow-discrete,
+          display var(--dur-pop) allow-discrete;
+      }
+    }
+  }
+
   /* ---- Tipografi (§3). Lebar Archivo lewat font-stretch + font-variation-settings. ---- */
   .t-display,
   .t-display-sm {
@@ -571,4 +636,41 @@ body {
     linear-gradient(-45deg, transparent 75%, #5c5c5c 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Profil desktop (1.5.0). Urutan DOM sama dengan ponsel; penempatan lewat area grid saat lebar kontainer >= 56rem (~900px).
+   Kolom "week" mencakup baris side1, side2, dan satu baris 1fr (pengisi) supaya tinggi kartu minggu tidak melebarkan baris kartu kanan. */
+.profile-wrap {
+  container-type: inline-size;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.profile-grid > * {
+  min-width: 0;
+}
+@container (min-width: 56rem) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(18.75rem, 1fr);
+    grid-template-areas:
+      "top top"
+      "gita gita"
+      "week side1"
+      "week side2"
+      "week ."
+      "cal prog"
+      "link link";
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    align-items: start;
+  }
+  .pg-top { grid-area: top; }
+  .pg-gita { grid-area: gita; }
+  .pg-side1 { grid-area: side1; }
+  .pg-side2 { grid-area: side2; }
+  .pg-week { grid-area: week; }
+  .pg-cal { grid-area: cal; }
+  .pg-prog { grid-area: prog; }
+  .pg-link { grid-area: link; }
 }

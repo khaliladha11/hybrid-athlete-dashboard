@@ -177,7 +177,10 @@ export function StrengthGenerator({
   const est = workout ? Math.round(estimateStrengthMinutes(workout)) : 0;
 
   return (
-    <div className="space-y-4">
+    // Seperti Lari (1.6.0): kontrol 340px menempel di kiri, sesi di kanan, dari lebar kontainer 61rem.
+    <div className="@container">
+    <div className="grid gap-4 @[61rem]:grid-cols-[340px_minmax(0,1fr)] @[61rem]:items-start">
+    <div className="space-y-4 @[61rem]:sticky @[61rem]:top-6">
       <div className="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card">
         {prefill && fromPlan && (
           <Chip tone="accent">
@@ -223,7 +226,9 @@ export function StrengthGenerator({
       />
 
       <CoverageNote type={type} p={p} limited={!!workout?.limited} duration={duration} />
+    </div>
 
+    <div className="min-w-0 space-y-4">
       {!workout ? (
         <div role="alert" className="rounded-card border border-danger bg-danger-soft p-5 text-body text-ink">
           <p className="font-semibold text-danger-ink">{t.st.notEnough(STRENGTH_TYPE_LABEL[type], duration)}</p>
@@ -245,9 +250,9 @@ export function StrengthGenerator({
             <div key={phase} className="mt-4 first:mt-0">
               <p className="t-label mb-2">{t.phase[phase]}</p>
               {phase === "main" ? (
-                <ol className="space-y-2">
+                <ol className="grid gap-2 @[40rem]:grid-cols-2">
                   {items.map((it, i) => (
-                    <li key={it.movement}>
+                    <li key={it.movement} className="min-w-0">
                       <button
                         type="button"
                         onClick={() => setDetail(it)}
@@ -383,7 +388,9 @@ export function StrengthGenerator({
       />
       </>
       )}
-      {detail && (
+    </div>
+    </div>
+    {detail && (
         <MovementSheet
           name={detail.movement}
           item={detail}

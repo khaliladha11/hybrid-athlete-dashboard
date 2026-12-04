@@ -22,7 +22,9 @@ export const CHROME = dict(
       run: "Lari",
       program: "Program",
       strength: "Strength",
+      trend: "Tren",
       setting: "Setting",
+      skip: "Lewati ke konten",
     },
     demo: {
       lead: "Demo Mode:",
@@ -78,7 +80,9 @@ export const CHROME = dict(
       run: "Run",
       program: "Program",
       strength: "Strength",
+      trend: "Trends",
       setting: "Settings",
+      skip: "Skip to content",
     },
     demo: {
       lead: "Demo Mode:",

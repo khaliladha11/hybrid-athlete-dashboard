@@ -79,6 +79,7 @@ export const PROFILE = dict(
     header: {
       athlete: "Atlet",
       age: (n: number) => `${n} th`,
+      workoutToday: "Latihan hari ini",
     },
     targets: {
       title: "Target",
@@ -164,6 +165,7 @@ export const PROFILE = dict(
     header: {
       athlete: "Athlete",
       age: (n) => `${n} yrs`,
+      workoutToday: "Today's workout",
     },
     targets: {
       title: "Targets",

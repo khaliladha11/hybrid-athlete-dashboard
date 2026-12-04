@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Card, Chip } from "@/components/ui/Card";
+import { BUTTON, Card, Chip } from "@/components/ui/Card";
 import { useIsClient, useResolvedProfile } from "@/lib/settings-store";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { formatDay } from "@/lib/i18n/format";
 import { PROFILE } from "@/lib/i18n/messages/profile";
 
 /** Header Profil dari profil efektif di perangkat. Sebelum localStorage terbaca: kerangka, bukan nama default. */
-export function ProfileHeader() {
+export function ProfileHeader({ today }: { today?: string }) {
   const t = useT(PROFILE).header;
+  const locale = useLocale();
   const profile = useResolvedProfile();
   const ready = useIsClient();
   if (!ready) {
@@ -20,12 +22,19 @@ export function ProfileHeader() {
     );
   }
   return (
-    <header className="min-w-0">
-      <h1 className="truncate text-[22px] leading-tight font-semibold">{profile.name || t.athlete}</h1>
-      <p className="truncate text-[13px] text-muted">
-        {[profile.age ? t.age(profile.age) : null, profile.occupation].filter(Boolean).join(" · ")}
-      </p>
-      {profile.category && <p className="truncate text-[13px] font-medium text-brand-ink">{profile.category}</p>}
+    <header className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        {/* Tablet/desktop (1.5.0): label tanggal di atas nama. Ponsel tidak berubah. */}
+        {today && <p className="t-label mb-1.5 hidden md:block">{formatDay(locale, today, { weekday: "long", day: "numeric", month: "short" })}</p>}
+        <h1 className="truncate text-[22px] leading-tight font-semibold md:text-[26px]">{profile.name || t.athlete}</h1>
+        <p className="truncate text-[13px] text-muted">
+          {[profile.age ? t.age(profile.age) : null, profile.occupation].filter(Boolean).join(" · ")}
+        </p>
+        {profile.category && <p className="truncate text-[13px] font-medium text-brand-ink">{profile.category}</p>}
+      </div>
+      <Link href="/run" className={`${BUTTON.base} ${BUTTON.primary} px-4 max-md:hidden`}>
+        {t.workoutToday}
+      </Link>
     </header>
   );
 }

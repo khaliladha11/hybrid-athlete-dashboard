@@ -23,6 +23,7 @@ export function ChartCard({
   table,
   legend,
   header,
+  wide = false,
   children,
 }: {
   title: string;
@@ -32,13 +33,15 @@ export function ChartCard({
   legend?: React.ReactNode;
   /** Kontrol di atas ringkasan (mis. Segmented), tetap tampil walau data tidak cukup. */
   header?: React.ReactNode;
+  /** Selebar penuh di grid dua kolom (desktop); tabel yang dibuka juga melebar. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const t = useT(INSIGHT).chart;
   const id = useId();
   return (
-    <Card title={title}>
+    <Card title={title} className={wide || open ? "@[56rem]:col-span-full" : ""}>
       {header && <div className="mb-4">{header}</div>}
       <p className={`text-body ${drawable ? "text-ink" : "text-muted"}`}>{summary}</p>
       {drawable && (

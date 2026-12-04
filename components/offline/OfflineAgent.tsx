@@ -88,7 +88,7 @@ export function OfflineAgent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-x-4 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-card border border-line bg-surface-raised px-4 py-2 shadow-card"
+          className="fixed inset-x-4 z-30 mx-auto md:left-[calc(var(--rail-w)+1rem)] lg:left-[calc(var(--sidebar-w)+1rem)] flex max-w-xl items-center justify-between gap-3 rounded-card border border-line bg-surface-raised px-4 py-2 shadow-card"
           style={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
         >
           <span className="text-[13px] text-ink">{t.update}</span>
