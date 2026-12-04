@@ -656,7 +656,7 @@ body {
     grid-template-columns: minmax(0, 2fr) minmax(18.75rem, 1fr);
     grid-template-areas:
       "top top"
-      "coach coach"
+      "gita gita"
       "week side1"
       "week side2"
       "week ."
@@ -666,7 +666,7 @@ body {
     align-items: start;
   }
   .pg-top { grid-area: top; }
-  .pg-coach { grid-area: coach; }
+  .pg-gita { grid-area: gita; }
   .pg-side1 { grid-area: side1; }
   .pg-side2 { grid-area: side2; }
   .pg-week { grid-area: week; }

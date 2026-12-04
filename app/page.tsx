@@ -62,7 +62,7 @@ export default async function ProfilePage() {
         <CheckinCard today={today} />
       </div>
 
-      <div className="pg-coach empty:hidden">
+      <div className="pg-gita empty:hidden">
       <ProfileCoach
         advice={[...readinessAdvice(readiness, locale), ...(activities.ok ? weeklyAdvice(activities.data, today, [], locale) : [])]}
         activities={activities.ok ? activities.data : []}
