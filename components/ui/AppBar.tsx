@@ -11,7 +11,7 @@ import { useResolvedTheme, useThemePreference } from "@/lib/preferences";
 export function AppBar() {
   const t = useT(CHROME).appBar;
   return (
-    <header className="safe-x mx-auto flex w-full max-w-xl items-center justify-between pt-3">
+    <header className="safe-x mx-auto flex w-full max-w-xl items-center justify-between pt-3 md:hidden">
       <Link href="/" className="pressable flex min-h-11 items-center gap-2 rounded-control pr-2" aria-label={t.home}>
         {/* Identitas: LogoMark (dekoratif, link sudah punya aria-label) + wordmark Display. Lihat docs/brand/LOGO.md. */}
         <LogoMark size={22} className="text-ink" />
