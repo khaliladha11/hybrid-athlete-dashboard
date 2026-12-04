@@ -15,7 +15,7 @@ async function completeWizard(page: Page) {
     if ((await none.isVisible().catch(() => false)) && (await none.getAttribute("aria-pressed")) !== "true") await none.click();
     const zones = page.getByRole("radiogroup", { name: "Cara mengisi zona lari" });
     if ((await zones.isVisible().catch(() => false)) && !(await zones.getByRole("radio", { checked: true }).count())) await zones.getByRole("radio").first().click();
-    for (const label of ["Mulai", "Setuju dan lanjut", "Lanjut dengan Demo Mode", "Nanti saja", "Simpan dan lanjut", "Lewati tur", "Lanjut"]) {
+    for (const label of ["Mulai", "Mulai dari awal", "Setuju dan lanjut", "Lanjut dengan Demo Mode", "Nanti saja", "Simpan dan lanjut", "Lewati tur", "Lanjut"]) {
       const b = page.getByRole("button", { name: label, exact: true });
       if ((await b.isVisible().catch(() => false)) && (await b.isEnabled())) {
         await b.click();

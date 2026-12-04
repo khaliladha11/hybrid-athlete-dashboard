@@ -17,7 +17,8 @@ import { todayWib } from "@/lib/date";
 import { parseProgramSettings } from "@/lib/program/settings";
 import { switchNotice } from "@/lib/program/status";
 import { emptyMeta, markDirty, syncOnce, type GetResponse, type PostResult, type SyncIO, type SyncMeta } from "./engine";
-import { localFromParts, partsFromLocal, type PartData } from "./parts";
+import { localFromParts, partsFromLocal, PART_NAMES, type PartData } from "./parts";
+import { classifyProbe, type ProbeResult } from "./probe";
 
 export const SYNC_META_KEY = "hybrid-athlete.sync.v1";
 export const DEBOUNCE_MS = 2000;
@@ -218,4 +219,55 @@ export function useSyncStatus(): SyncMeta {
     getMeta,
     () => EMPTY_STATUS,
   );
+}
+
+// ---------- Perangkat baru (1.4.1) ----------
+
+/**
+ * Tarik data server ke perangkat ini sebagai pemulihan sengaja (perangkat belum mapan baru boleh menarik lewat sini).
+ * Menunggu sinkron yang sedang berjalan supaya dua putaran tidak saling menimpa.
+ */
+export async function restoreFromServer(): Promise<SyncMeta> {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  if (running) await running.catch(() => {});
+  if (getMeta().state === "off") setMeta({ ...getMeta(), state: "ok" });
+  const p = syncOnce(io, { restore: true }).finally(() => {
+    if (running === p) running = null;
+  });
+  running = p;
+  return p;
+}
+
+/** Tanya server tanpa menerapkan atau menulis apa pun. Batas waktu 4 detik; gagal = "unreachable". */
+export async function probeServer(): Promise<ProbeResult> {
+  const ctl = new AbortController();
+  const timeout = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const res = await fetch("/api/sync", { cache: "no-store", signal: ctl.signal });
+    if (!res.ok) return "unreachable";
+    return classifyProbe(await res.json());
+  } catch {
+    return "unreachable";
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Ganti data di server dengan data perangkat ini (server mengambil snapshot dulu). `onboarding` menggantikan
+ * state lokal di payload supaya server menerima onboarding yang selesai. Berhasil → perangkat mengadopsi hasilnya.
+ */
+export async function replaceServer(onboarding: PartData["onboarding"]): Promise<boolean> {
+  const local = readLocal();
+  const parts = Object.fromEntries(PART_NAMES.map((p) => [p, p === "onboarding" ? onboarding : local[p]]));
+  try {
+    const res = await fetch("/api/sync/replace", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ parts }), cache: "no-store" });
+    if (!res.ok) return false;
+  } catch {
+    return false;
+  }
+  return !!(await restoreFromServer()).lastSyncAt;
 }

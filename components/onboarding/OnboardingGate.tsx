@@ -1,10 +1,12 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 // Pasang pendengar beforeinstallprompt sejak awal (dipakai onboarding langkah 9 & Setting).
 import "@/lib/install-prompt";
-import { acceptTerms, gateDecision, migratedState } from "@/lib/onboarding";
+import { acceptTerms, gateDecision, migratedState, needsServerProbe, type ServerProbe } from "@/lib/onboarding";
+import { probeServer } from "@/lib/sync/client";
+import { restoreAndFinish } from "./restore";
 import { useHasLegacyData, useOnboardingState } from "@/lib/onboarding-store";
 import { useIsClient } from "@/lib/settings-store";
 import { TermsStep } from "./TermsStep";
@@ -17,8 +19,10 @@ import { ONBOARDING } from "@/lib/i18n/messages/onboarding";
  * - Pengguna baru → `/onboarding`.
  * - Pengguna lama (punya data sebelum 0.11) → dicatat `migrated`, lalu disclaimer saja sekali.
  * - Versi disclaimer naik → disclaimer saja.
+ * - Browser baru dengan sinkron aktif (1.4.1): tanya server dulu (kerangka, bukan wizard). Server berisi data → pulihkan
+ *   dan masuk; kosong atau tidak terjangkau → wizard.
  */
-export function OnboardingGate({ children }: { children: React.ReactNode }) {
+export function OnboardingGate({ children, syncEnabled = false }: { children: React.ReactNode; syncEnabled?: boolean }) {
   const ready = useIsClient();
   const pathname = usePathname();
   const router = useRouter();
@@ -27,7 +31,21 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   const t = useT(ONBOARDING).gate;
   // Halaman kunci sandi tidak melewati gate (belum boleh membaca/mengarahkan apa pun).
   const onWizard = pathname.startsWith("/onboarding") || pathname === "/unlock";
-  const decision = ready ? gateDecision(state, legacy) : null;
+  const needsProbe = ready && needsServerProbe(state, legacy, syncEnabled);
+  const [probe, setProbe] = useState<ServerProbe>("idle");
+  const decision = ready ? gateDecision(state, legacy, undefined, needsProbe && probe === "idle" ? "pending" : probe) : null;
+
+  const probing = useRef(false);
+  useEffect(() => {
+    if (!needsProbe || onWizard || probing.current) return;
+    probing.current = true;
+    setProbe("pending");
+    void (async () => {
+      const r = await probeServer();
+      if (r === "restorable" && (await restoreAndFinish())) return setProbe("restored");
+      setProbe(r === "unreachable" ? "unreachable" : "empty");
+    })();
+  }, [needsProbe, onWizard]);
 
   useEffect(() => {
     if (onWizard || !decision) return;
@@ -36,7 +54,7 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   }, [decision, onWizard, router, setState]);
 
   if (onWizard) return <>{children}</>;
-  if (!ready || decision === "onboarding") return <GateSkeleton />;
+  if (!ready || decision === "onboarding" || decision === "probe") return <GateSkeleton label={decision === "probe" ? "restoring" : "loading"} />;
   if (decision === "terms" || decision === "migrate") {
     return (
       <div className="space-y-4">
@@ -58,10 +76,10 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function GateSkeleton() {
+function GateSkeleton({ label = "loading" }: { label?: "loading" | "restoring" }) {
   const t = useT(ONBOARDING).gate;
   return (
-    <div className="space-y-4" aria-busy="true" aria-label={t.loading}>
+    <div className="space-y-4" aria-busy="true" aria-label={t[label]}>
       <div className="h-6 w-40 rounded-control bg-subtle" />
       <div className="h-32 rounded-card bg-subtle" />
       <div className="h-24 rounded-card bg-subtle" />

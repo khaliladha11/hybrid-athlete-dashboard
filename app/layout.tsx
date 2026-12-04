@@ -89,7 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SyncAgent enabled={availability(passcodeConfig(), redisEnv()).sync} />
         <TourProvider>
           <main className="safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))]">
-            <OnboardingGate>{children}</OnboardingGate>
+            <OnboardingGate syncEnabled={availability(passcodeConfig(), redisEnv()).sync}>{children}</OnboardingGate>
           </main>
           <BottomNav />
         </TourProvider>

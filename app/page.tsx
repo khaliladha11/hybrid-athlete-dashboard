@@ -5,6 +5,7 @@ import { ActivityCalendar } from "@/components/profile/ActivityCalendar";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ProfileHeader, TargetsCard } from "@/components/profile/ProfileDetails";
+import { RestoredNotice } from "@/components/profile/RestoredNotice";
 import { WeekCard } from "@/components/profile/WeekCard";
 import { WellnessCard } from "@/components/profile/WellnessCard";
 import { CheckinCard } from "@/components/profile/CheckinCard";
@@ -41,6 +42,7 @@ export default async function ProfilePage() {
     <div className="space-y-4">
       <SnapshotTime at={new Date().toISOString()} />
       <ProfileHeader />
+      <RestoredNotice />
 
       {/* Ringkasan minggu program (0.13): hanya bila ada program aktif di perangkat ini. */}
       <ProgramWeekSummary activities={activities.ok ? activities.data : []} oldest={oldest} today={today} />
