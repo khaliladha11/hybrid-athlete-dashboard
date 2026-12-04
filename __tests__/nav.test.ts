@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isChromeless, isNavActive, isWideRoute, NAV_ITEMS, TAB_ITEMS } from "@/lib/nav";
+import { contentWidth, hidesBottomNav, hidesSideNav, isNavActive, NAV_ITEMS, TAB_ITEMS } from "@/lib/nav";
 
 const item = (label: string) => NAV_ITEMS.find((i) => i.label === label)!;
 
@@ -19,13 +19,27 @@ describe("navigasi", () => {
     expect(isNavActive(item("program"), "/program/laporan", "side")).toBe(true);
     expect(isNavActive(item("strength"), "/strength/sesi", "tabs")).toBe(true);
   });
-  it("rute tanpa chrome", () => {
-    for (const p of ["/onboarding", "/onboarding/x", "/unlock", "/program/baru"]) expect(isChromeless(p)).toBe(true);
-    for (const p of ["/", "/program", "/program/laporan", "/setting"]) expect(isChromeless(p)).toBe(false);
+  it("BottomNav dan SideNav disembunyikan per rute", () => {
+    for (const p of ["/onboarding", "/onboarding/x", "/unlock"]) {
+      expect(hidesBottomNav(p)).toBe(true);
+      expect(hidesSideNav(p)).toBe(true);
+    }
+    // Wizard program: tanpa BottomNav, tetap dengan sidebar.
+    expect(hidesBottomNav("/program/baru")).toBe(true);
+    expect(hidesSideNav("/program/baru")).toBe(false);
+    for (const p of ["/", "/program", "/program/laporan", "/setting"]) {
+      expect(hidesBottomNav(p)).toBe(false);
+      expect(hidesSideNav(p)).toBe(false);
+    }
   });
-  it("lebar: hanya Profil dan Lari", () => {
-    expect(isWideRoute("/")).toBe(true);
-    expect(isWideRoute("/run")).toBe(true);
-    expect(isWideRoute("/strength")).toBe(false);
+  it("lebar konten per rute", () => {
+    for (const p of ["/", "/run", "/strength", "/program", "/program/laporan", "/insight", "/setting"]) expect(contentWidth(p)).toBe("wide");
+    expect(contentWidth("/program/baru")).toBe("form");
+    expect(contentWidth("/onboarding")).toBe("card");
+    expect(contentWidth("/unlock")).toBe("card");
+    expect(contentWidth("/bantuan")).toBe("reading");
+    expect(contentWidth("/activity/123")).toBe("reading");
+    expect(contentWidth("/strength/sesi")).toBe("narrow");
+    expect(contentWidth("/tidak-ada")).toBe("narrow");
   });
 });

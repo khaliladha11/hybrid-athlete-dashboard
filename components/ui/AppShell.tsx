@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { SideNav } from "@/components/ui/SideNav";
 import { useT } from "@/lib/i18n/client";
 import { CHROME } from "@/lib/i18n/messages/chrome";
-import { isChromeless, isWideRoute } from "@/lib/nav";
+import { contentWidth, hidesSideNav, type ContentWidth } from "@/lib/nav";
 
 /**
  * Bingkai halaman (1.5.0). Markup sama di semua lebar; tablet/desktop menambah kolom navigasi lewat CSS grid.
@@ -12,7 +12,7 @@ import { isChromeless, isWideRoute } from "@/lib/nav";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const chrome = !isChromeless(pathname);
+  const chrome = !hidesSideNav(pathname);
   return (
     <div className={chrome ? "md:grid md:grid-cols-[var(--rail-w)_minmax(0,1fr)] lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)]" : undefined}>
       <SideNav />
@@ -34,18 +34,20 @@ export function SkipLink() {
   );
 }
 
-/** `<main>`: ponsel/tablet satu kolom 36rem; Profil dan Lari melebar sampai 1120 di desktop. Padding bawah memberi ruang BottomNav (<768). */
+const WIDTH: Record<ContentWidth, string> = {
+  wide: "md:max-w-[var(--content-max)]",
+  form: "md:max-w-[40rem]",
+  card: "md:max-w-[35rem] md:pt-16",
+  reading: "md:max-w-[45rem]",
+  narrow: "",
+};
+
+/** `<main>`: ponsel satu kolom 36rem; dari tablet lebarnya mengikuti rute (lihat `contentWidth`). Padding bawah memberi ruang BottomNav (<768). */
 export function MainFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const wide = isWideRoute(pathname);
+  const width = contentWidth(pathname);
   return (
-    <main
-      id="konten"
-      tabIndex={-1}
-      className={`mx-auto w-full pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:pt-8 md:pb-12 ${
-        wide ? "safe-x max-w-xl md:max-w-[var(--content-max)] md:px-[var(--gutter)]" : "safe-x max-w-xl md:px-[var(--gutter)]"
-      }`}
-    >
+    <main id="konten" tabIndex={-1} className={`safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-[var(--gutter)] md:pt-8 md:pb-12 ${WIDTH[width]}`}>
       {children}
     </main>
   );

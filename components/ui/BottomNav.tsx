@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { CHROME } from "@/lib/i18n/messages/chrome";
-import { isChromeless, isNavActive, TAB_ITEMS } from "@/lib/nav";
+import { hidesBottomNav, isNavActive, TAB_ITEMS } from "@/lib/nav";
 
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT(CHROME).nav;
   // Onboarding, halaman kunci sandi, dan wizard program (1.4.0) tampil tanpa navigasi tab. Dari tablet (768) rail/sidebar mengambil alih.
-  if (isChromeless(pathname)) return null;
+  if (hidesBottomNav(pathname)) return null;
   return (
     <nav
       aria-label={t.label}

@@ -8,7 +8,7 @@ import { SyncAlert } from "@/components/sync/SyncAlert";
 import { statusView } from "@/components/sync/syncStatus";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { CHROME } from "@/lib/i18n/messages/chrome";
-import { isChromeless, isNavActive, NAV_ITEMS } from "@/lib/nav";
+import { hidesSideNav, isNavActive, NAV_ITEMS } from "@/lib/nav";
 import { useSyncStatus } from "@/lib/sync/client";
 
 /**
@@ -21,7 +21,7 @@ export function SideNav() {
   const t = useT(CHROME);
   const locale = useLocale();
   const sync = useSyncStatus();
-  if (isChromeless(pathname)) return null;
+  if (hidesSideNav(pathname)) return null;
   // Status sinkron hanya bila sinkron pernah jalan di perangkat ini; tanpa nama sumber data.
   const status = sync.state !== "off" && sync.lastSyncAt ? statusView(sync, Date.now(), locale) : null;
   return (

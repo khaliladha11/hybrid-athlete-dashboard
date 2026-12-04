@@ -28,12 +28,27 @@ export function isNavActive(item: NavItem, pathname: string, variant: NavVariant
   return pathname.startsWith(item.href);
 }
 
-/** Onboarding, halaman kunci sandi, dan wizard program tampil tanpa navigasi. */
-export function isChromeless(pathname: string): boolean {
-  return pathname.startsWith("/onboarding") || pathname === "/unlock" || pathname.startsWith("/program/baru");
+/** BottomNav tersembunyi: onboarding, halaman kunci sandi, dan wizard program (footer lengket miliknya sendiri). */
+export function hidesBottomNav(pathname: string): boolean {
+  return hidesSideNav(pathname) || pathname.startsWith("/program/baru");
 }
 
-/** Rute yang sudah punya layout desktop lebar (Profil, Lari). Sisanya tetap satu kolom sampai Prompt 2 (1.5.x). */
-export function isWideRoute(pathname: string): boolean {
-  return pathname === "/" || pathname === "/run";
+/** Rail/sidebar tersembunyi (1.5.1): hanya onboarding dan kunci sandi; wizard program tetap berdampingan dengan sidebar di desktop. */
+export function hidesSideNav(pathname: string): boolean {
+  return pathname.startsWith("/onboarding") || pathname === "/unlock";
+}
+
+/**
+ * Lebar konten per rute (tablet ke atas; ponsel selalu satu kolom `max-w-xl`):
+ * wide 1120 (halaman dengan grid), form 640 (wizard program), card 560 (onboarding, kunci sandi), reading 720 (bantuan, offline, detail aktivitas).
+ */
+export type ContentWidth = "wide" | "form" | "card" | "reading" | "narrow";
+export function contentWidth(pathname: string): ContentWidth {
+  if (hidesSideNav(pathname)) return "card";
+  if (pathname.startsWith("/program/baru")) return "form";
+  // Mode latihan (/strength/sesi) adalah overlay layar penuh dengan lebarnya sendiri.
+  if (pathname.startsWith("/strength/sesi")) return "narrow";
+  if (["/", "/run", "/strength", "/program", "/insight", "/setting"].some((r) => (r === "/" ? pathname === "/" : pathname === r || pathname.startsWith(`${r}/`)))) return "wide";
+  if (pathname.startsWith("/bantuan") || pathname.startsWith("/offline") || pathname.startsWith("/activity")) return "reading";
+  return "narrow";
 }
