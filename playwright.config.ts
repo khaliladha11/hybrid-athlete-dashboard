@@ -45,17 +45,17 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-dark",
-      testIgnore: /locked\.spec|restore-device\.spec|responsive\.spec/,
+      testIgnore: /locked\.spec|restore-device\.spec|responsive(-pages)?.spec/,
       use: { ...devices["Pixel 7"], ...browser, baseURL: "http://localhost:3300", viewport: { width: 375, height: 812 }, colorScheme: "dark" },
     },
     {
       name: "desktop-light",
-      testIgnore: /locked\.spec|restore-device\.spec|responsive\.spec/,
+      testIgnore: /locked\.spec|restore-device\.spec|responsive(-pages)?.spec/,
       grep: /@smoke/,
       use: { ...devices["Desktop Chrome"], ...browser, baseURL: "http://localhost:3300", viewport: { width: 1280, height: 800 }, colorScheme: "light" },
     },
     // Layout responsif (1.5.0): viewport diatur per test (375 sampai 1920), jadi tanpa ukuran bawaan.
-    { name: "responsive", testMatch: /responsive\.spec/, use: { ...devices["Desktop Chrome"], ...browser, baseURL: "http://localhost:3300" } },
+    { name: "responsive", testMatch: /responsive(-pages)?.spec/, use: { ...devices["Desktop Chrome"], ...browser, baseURL: "http://localhost:3300" } },
     { name: "sync", testMatch: /restore-device\.spec/, use: { ...devices["Desktop Chrome"], ...browser, baseURL: "http://localhost:3302", viewport: { width: 1280, height: 800 } } },
     { name: "locked", testMatch: /locked\.spec/, use: { ...devices["Pixel 7"], ...browser, baseURL: "http://localhost:3301", viewport: { width: 375, height: 812 } } },
   ],
