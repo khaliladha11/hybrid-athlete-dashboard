@@ -260,16 +260,45 @@ export function connectDecision(state: OnboardingState | null, termsVersion = TE
   return (state.termsVersion ?? 0) < termsVersion ? "terms" : "ok";
 }
 
-export type GateDecision = "ok" | "onboarding" | "terms" | "migrate";
+/**
+ * Hasil menanyakan server sinkron di browser baru (1.4.1, docs/ONBOARDING.md §6):
+ * - `idle`: tidak ditanya (sinkron tidak aktif, atau perangkat sudah punya state);
+ * - `pending`: sedang bertanya, gate menahan wizard (kerangka) supaya tidak berkedip;
+ * - `restored`: server berisi data dan sudah diterapkan ke perangkat;
+ * - `empty`: server tidak berisi data nyata → wizard biasa;
+ * - `unreachable`: server tidak terjangkau → wizard biasa dengan Coba lagi.
+ */
+export type ServerProbe = "idle" | "pending" | "restored" | "empty" | "unreachable";
+
+export type GateDecision = "ok" | "onboarding" | "terms" | "migrate" | "probe";
+
+/** Browser baru dengan sinkron aktif perlu bertanya ke server sebelum memutuskan. */
+export const needsServerProbe = (state: OnboardingState | null, hasLegacyData: boolean, syncEnabled: boolean) => !state && !hasLegacyData && syncEnabled;
+
+/**
+ * Perangkat setelah pulih dari server: selalu dianggap selesai onboarding. Bila server tidak membawa
+ * onboarding selesai (data ada, onboarding belum), jadilah `migrated`; disclaimer tetap ditanyakan sekali
+ * oleh `gateDecision` bila versinya belum disetujui. Kemajuan disclaimer dan tur dibawa dari state yang ada.
+ */
+export function restoredState(state: OnboardingState | null, now: string): OnboardingState {
+  if (state?.completedAt) return state;
+  const base = migratedState(now);
+  return {
+    ...base,
+    ...(state?.termsVersion ? { termsVersion: state.termsVersion, ...(state.termsAcceptedAt ? { termsAcceptedAt: state.termsAcceptedAt } : {}), completed: STEPS.slice() } : {}),
+    ...(state?.tourCompletedAt ? { tourCompletedAt: state.tourCompletedAt } : {}),
+  };
+}
 
 /**
  * - Belum ada state + ada data lama → "migrate" (buat `migratedState`, lalu disclaimer saja).
  * - Belum ada state + tanpa data → "onboarding".
  * - Onboarding belum selesai → "onboarding" (lanjut dari langkah tersimpan).
  * - Disclaimer belum disetujui untuk versi sekarang → "terms" (layar tunggal).
+ * - Belum ada state, tanpa data lama, dan server sedang ditanya (`probe` = "pending") → "probe" (tahan, jangan ke wizard).
  */
-export function gateDecision(state: OnboardingState | null, hasLegacyData: boolean, termsVersion = TERMS_VERSION): GateDecision {
-  if (!state) return hasLegacyData ? "migrate" : "onboarding";
+export function gateDecision(state: OnboardingState | null, hasLegacyData: boolean, termsVersion = TERMS_VERSION, probe: ServerProbe = "idle"): GateDecision {
+  if (!state) return hasLegacyData ? "migrate" : probe === "pending" ? "probe" : "onboarding";
   if (!state.completedAt) return "onboarding";
   if ((state.termsVersion ?? 0) < termsVersion) return "terms";
   return "ok";
