@@ -4,6 +4,21 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.5.0] · 2026-12-04 · Layout desktop (shell, Profil, Lari)
+
+Di PC aplikasi sebelumnya hanya menampilkan layout ponsel yang dipusatkan. Sekarang ada layout tablet dan desktop untuk shell, Profil, dan Lari; ponsel tidak berubah (diverifikasi dengan perbandingan screenshot 375 px).
+
+### Ditambahkan
+- Shell responsif satu basis kode (CSS saja, tanpa deteksi lebar di JS): ponsel tetap BottomNav 5 tab; tablet (768 sampai 1023) rail kiri ikon + label; desktop (1024 ke atas) sidebar 256 px dengan logo, enam item (Tren menjadi item tingkat atas), ID/EN, tema, dan status sinkron. Hanya satu navigasi yang terlihat. Tautan "Lewati ke konten" dan landmark `main`.
+- Token layout (breakpoint 768/1024/1440, lebar sidebar, rail, konten maksimum 1120, gutter cair) di `app/globals.css` dan DESIGN-SYSTEM §4a.
+- Profil desktop: header dengan label tanggal dan tombol "Latihan hari ini", strip Saran Gita penuh, grid dua kolom (Minggu ini besar di kiri; Wellness dan Check-in di kanan), lalu kalender dan target. Satu kolom di bawah lebar konten 900 px.
+- Lari desktop: kolom kontrol 340 px (menempel) dan kolom hasil; judul workout lebih besar, daftar langkah dan catatan berdampingan, aksi Copy Set dan Variasi lain rata kanan. Menumpuk di bawah lebar kontainer sekitar 980 px.
+- Sheet gerakan menjadi panel kanan di desktop; pratinjau bagikan menjadi dialog tengah. Perilaku tidak berubah.
+
+### Catatan
+- Halaman lain (Strength, Program, Tren, Setting, onboarding) tetap satu kolom terpusat sampai tahap berikutnya.
+- Statistik Lari tetap tiga kolom (Cadence belum ditambahkan agar tampilan ponsel tidak berubah).
+
 ## [1.4.1] · 2026-12-04 · Perangkat baru memulihkan data
 
 Perbaikan atas laporan pemilik: membuka aplikasi di desktop setelah ponsel sudah terpasang memulai seluruh onboarding dari awal, padahal datanya ada.
