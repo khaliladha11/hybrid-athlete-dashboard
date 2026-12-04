@@ -24,7 +24,7 @@ export default async function RunPage({ searchParams }: { searchParams: Promise<
       <SnapshotTime at={new Date().toISOString()} />
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] leading-tight font-semibold">{t.title}</h1>
+          <h1 className="text-[22px] leading-tight font-semibold md:text-[26px]">{t.title}</h1>
           <p className="mt-0.5 text-[13px] text-muted">{t.intro}</p>
         </div>
         <BlockBadge />

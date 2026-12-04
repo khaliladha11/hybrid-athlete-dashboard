@@ -158,7 +158,10 @@ export function RunGenerator({
   const targetPace = fastest.length ? Math.min(...fastest) : undefined;
 
   return (
-    <div className="space-y-4">
+    // Lebar kontainer >= 61rem (976px): kontrol 340px di kiri (menempel), hasil di kanan. Di bawahnya satu kolom seperti ponsel.
+    <div className="@container">
+    <div className="grid gap-4 @[61rem]:grid-cols-[340px_minmax(0,1fr)] @[61rem]:items-start">
+    <div className="space-y-4 @[61rem]:sticky @[61rem]:top-6">
       <CoachStrip
         advice={advice}
         target="run"
@@ -193,8 +196,9 @@ export function RunGenerator({
           />
         </div>
       </div>
+    </div>
 
-
+    <div className="min-w-0 space-y-4">
       <OutputShell
         ref={outputRef}
         swapKey={`${duration}-${difficulty}-${seed}-${free}`}
@@ -232,6 +236,7 @@ export function RunGenerator({
           </span>
         </div>
 
+        <div className="@[40rem]:grid @[40rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @[40rem]:items-start @[40rem]:gap-6">
         <ol className="mt-4 space-y-4">
             {workout.blocks.map((b, bi) => {
               const blockMin = b.repeat * b.steps.reduce((s, st) => s + st.durationMin, 0);
@@ -280,6 +285,7 @@ export function RunGenerator({
             </li>
           ))}
         </ul>
+        </div>
       </OutputShell>
 
       <SendToWatch externalId={sendId} date={sendDate} onDateChange={setSendDate} result={exported} />
@@ -291,6 +297,8 @@ export function RunGenerator({
         onRegenerate={regenerate}
         canRegenerate={canRegenerate}
       />
+    </div>
+    </div>
     </div>
   );
 }
