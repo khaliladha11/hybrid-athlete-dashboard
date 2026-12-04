@@ -255,7 +255,7 @@ describe("epoch di klien: pulihkan ikut ke semua perangkat", () => {
     const hp = device(store, { profile: { name: "Alex" }, log: [entry("a")], onboarding: done });
     await syncOnce(hp.io);
     const laptop = device(store);
-    await syncOnce(laptop.io);
+    await syncOnce(laptop.io, { restore: true });
     await syncOnce(hp.io); // membuat snapshot harian (server sudah berisi)
     // Laptop menghapus "a".
     laptop.edit({ log: [tombstone(entry("a"), "2026-01-05T06:00:00.000Z")] });

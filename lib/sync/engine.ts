@@ -4,9 +4,11 @@
  * yang berubah dengan `baseRev` → bila konflik, gabungkan lagi dan ulang (maks 3 kali).
  * Gagal kirim tidak pernah membuang data lokal: kunci dirty tetap dan dicoba lagi nanti.
  *
- * Perangkat belum mapan (1.4.1): onboarding belum selesai di perangkat maupun di server. Perangkat seperti itu hanya
- * boleh menarik: tidak pernah menulis bagian apa pun, supaya isian wizard bawaan di perangkat baru tidak menimpa data
- * perangkat lain. Server kosong: tidak ada yang diubah (kunci dirty dan rev tetap, dikirim setelah onboarding selesai).
+ * Perangkat belum mapan (1.4.1): onboarding belum selesai di perangkat ini. Sinkron di latar tidak melakukan apa pun
+ * untuk perangkat seperti itu (tidak menarik, tidak menulis), supaya isian wizard bawaan di perangkat baru tidak menimpa
+ * data perangkat lain dan pilihan "mulai dari awal" tetap sah. Hanya tindakan sadar (`restore`: gate perangkat baru,
+ * "Pulihkan", "Sambungkan perangkat ini") yang menarik data server; setelah itu perangkat tetap tidak menulis sampai
+ * onboarding selesai. Server kosong: tidak ada yang diubah (kunci dirty dan rev tetap, dikirim setelah onboarding selesai).
  */
 import { changedKeys, mergeOnboarding, mergePart } from "./merge";
 import { hasData, PART_NAMES, serverHasRealData, type PartData, type PartName } from "./parts";
@@ -73,7 +75,7 @@ export function markDirty(meta: SyncMeta, prev: PartData, next: PartData, now: s
 }
 
 /** Satu putaran sinkron. Mengembalikan meta akhir (juga sudah disimpan lewat `io.setMeta`). */
-export async function syncOnce(io: SyncIO): Promise<SyncMeta> {
+export async function syncOnce(io: SyncIO, opts: { restore?: boolean } = {}): Promise<SyncMeta> {
   let res: GetResponse;
   try {
     res = await io.get();
@@ -101,9 +103,10 @@ export async function syncOnce(io: SyncIO): Promise<SyncMeta> {
     // Baca → gabung → terapkan berjalan sinkron (tanpa await), jadi tidak ada perubahan lokal di tengahnya.
     const local = io.readLocal();
     let meta = io.getMeta();
-    // Mapan = onboarding selesai di perangkat ini atau (setelah digabung) di server.
-    const established = !!mergeOnboarding(server.onboarding.data as PartData["onboarding"], local.onboarding)?.completedAt;
-    if (!established && !serverHasRealData(server)) return succeed(io);
+    // Mapan = onboarding selesai di perangkat ini, atau (pulih sadar) setelah digabung dengan server.
+    const own = !!local.onboarding?.completedAt;
+    if (!own && (!opts.restore || !serverHasRealData(server))) return succeed(io);
+    const established = own || !!mergeOnboarding(server.onboarding.data as PartData["onboarding"], local.onboarding)?.completedAt;
     const apply: Partial<PartData> = {};
     const writes: { part: PartName; baseRev: number; data: unknown }[] = [];
     const sentGen: Partial<Record<PartName, number>> = {};
