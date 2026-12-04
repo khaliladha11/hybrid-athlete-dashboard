@@ -411,6 +411,19 @@ Detail aturan dan dasar ilmiahnya ada di **[docs/TRAINING-LOGIC.md](TRAINING-LOG
   </tr>
 </table>
 
+### Tampilan desktop (1.6.0)
+
+Layout tablet dan desktop memakai sidebar dan grid dua kolom; ponsel tidak berubah. Semua gambar dari Demo Mode (data fiktif).
+
+<p><img src="screenshots/16-desktop-profil.jpg" width="720" alt="Profil di desktop: sidebar, kartu Minggu ini besar, Wellness dan Check-in di kanan"></p>
+<p><img src="screenshots/17-desktop-lari.jpg" width="720" alt="Generator lari di desktop: kolom kontrol dan kolom hasil"></p>
+<p><img src="screenshots/18-desktop-strength.jpg" width="720" alt="Generator strength di desktop: kontrol di kiri, sesi dua kolom di kanan"></p>
+<p><img src="screenshots/19-desktop-program.jpg" width="720" alt="Program di desktop dalam dua kolom"></p>
+<p><img src="screenshots/20-desktop-tren.jpg" width="720" alt="Tren di desktop dengan grid grafik dua kolom"></p>
+<p><img src="screenshots/21-desktop-setting.jpg" width="720" alt="Setting di desktop: daftar bagian di kiri, isi di kanan"></p>
+<p><img src="screenshots/22-desktop-profil-light.jpg" width="720" alt="Profil desktop tema terang"></p>
+
+
 <sub>Screenshot 0.10.0-ui (Profil & detail aktivitas diperbarui di 0.10.1, onboarding & tur di 0.11.2, sinkron di 0.12.2, Program & Hari H di 0.13.2–0.13.3, mode latihan, peta otot & Week Ledger ST di 0.14.1, peta otot per gerakan di 0.14.2, Tren di 0.15.0–0.15.1, check-in di 0.15.2, Profil ringkas & bagikan kartu di 1.1.0, Program, wizard, dan Laporan program di 1.4.0), diambil dalam Demo Mode (data dummy) di lebar 375px.</sub>
 
 Semua screenshot diambil di Demo Mode (data fiktif).
