@@ -84,10 +84,10 @@ export function MovementSheet({
         // Tap di luar panel (backdrop) menutup sheet.
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className="movement-sheet"
+      className="movement-sheet movement-sheet--panel"
     >
-      <div className="max-h-[88dvh] overflow-y-auto overscroll-contain px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <div aria-hidden className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line-strong" />
+      <div className="max-h-[88dvh] overflow-y-auto lg:max-h-dvh overscroll-contain px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div aria-hidden className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line-strong lg:hidden" />
         <header className="flex items-start gap-2">
           <div className="min-w-0 flex-1 pt-1.5">
             <h2 id="movement-sheet-title" className="text-[18px] leading-tight font-semibold">
