@@ -177,7 +177,7 @@ export function StrengthGenerator({
   const est = workout ? Math.round(estimateStrengthMinutes(workout)) : 0;
 
   return (
-    // Seperti Lari (1.5.1): kontrol 340px menempel di kiri, sesi di kanan, dari lebar kontainer 61rem.
+    // Seperti Lari (1.6.0): kontrol 340px menempel di kiri, sesi di kanan, dari lebar kontainer 61rem.
     <div className="@container">
     <div className="grid gap-4 @[61rem]:grid-cols-[340px_minmax(0,1fr)] @[61rem]:items-start">
     <div className="space-y-4 @[61rem]:sticky @[61rem]:top-6">

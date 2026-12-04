@@ -112,7 +112,7 @@ export function WorkoutMode({ todayDone }: { todayDone?: TodayDone }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-0 z-40 overflow-y-auto overscroll-contain bg-bg">
-      {/* Tablet/desktop (1.5.1): kolom fokus ~736px di tengah; kolom ganda di dalamnya lewat container query. */}
+      {/* Tablet/desktop (1.6.0): kolom fokus ~736px di tengah; kolom ganda di dalamnya lewat container query. */}
       <div className="@container safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-[46rem] md:px-[var(--gutter)] md:pt-8">{children}</div>
     </div>
   );

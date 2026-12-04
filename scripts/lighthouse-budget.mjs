@@ -10,6 +10,7 @@
  *    kunjungan berulang dengan service worker terpasang (aset dari cache), seperti pemakaian harian PWA.
  * 3. Gagal bila skor atau metrik melewati anggaran. Hasil ringkas ditulis ke stdout (dan JSON bila `--out`).
  *
+ * LH_PRESET=desktop mengukur dengan preset desktop (1.6.0); bawaan mobile.
  * Pakai: npm run build && npx next start -p 3400 & node scripts/lighthouse-budget.mjs http://localhost:3400
  * Browser: CHROME_PATH, atau Chrome/Edge di lokasi umum.
  */
@@ -99,7 +100,7 @@ async function main() {
       for (let run = 0; run < RUNS; run++) {
       const raw = execFileSync(
         process.platform === "win32" ? "npx.cmd" : "npx",
-        ["-y", "lighthouse@12.8.2", base + path, `--port=${port}`, "--disable-storage-reset", "--only-categories=performance,accessibility,best-practices", "--output=json", "--output-path=stdout", "--quiet"],
+        ["-y", "lighthouse@12.8.2", base + path, `--port=${port}`, "--disable-storage-reset", "--only-categories=performance,accessibility,best-practices", "--output=json", "--output-path=stdout", "--quiet", ...(process.env.LH_PRESET === "desktop" ? ["--preset=desktop"] : [])],
         { maxBuffer: 64 * 1024 * 1024, shell: process.platform === "win32" },
       ).toString();
       const lhr = JSON.parse(raw);

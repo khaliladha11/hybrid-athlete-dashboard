@@ -131,7 +131,7 @@ export function InsightView({
   );
 
   return (
-    // Desktop (1.5.1): grafik dua kolom dari lebar kontainer 56rem, satu kolom di bawahnya. Judul bagian, ringkasan minggu, dan pilihan 6/12 minggu selebar penuh.
+    // Desktop (1.6.0): grafik dua kolom dari lebar kontainer 56rem, satu kolom di bawahnya. Judul bagian, ringkasan minggu, dan pilihan 6/12 minggu selebar penuh.
     <div className="@container">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[56rem]:grid-cols-2 @[56rem]:items-start [&>*]:min-w-0 @[56rem]:[&>.ins-wide]:col-span-full">
       <div className="ins-wide">

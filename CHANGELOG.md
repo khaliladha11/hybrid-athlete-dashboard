@@ -4,6 +4,28 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.6.0] · 2026-12-04 · Layout desktop untuk semua halaman
+
+Melanjutkan 1.5.0: Strength, mode latihan, Program, Tren, Setting, onboarding, /unlock, dan overlay kini punya layout tablet dan desktop. Ponsel tidak berubah.
+
+### Ditambahkan
+- Lebar konten per rute (`contentWidth`): lebar penuh 1120 untuk halaman utama, 40rem untuk wizard program (sidebar tetap), kartu 35rem tanpa sidebar untuk onboarding dan /unlock, 45rem untuk Bantuan, Offline, dan detail aktivitas.
+- Strength: kolom kontrol dan kolom sesi, kartu gerakan dua kolom bila lebar cukup, PR dan riwayat berdampingan. Detail gerakan jadi panel kanan di desktop dengan peta otot lebih besar; di ponsel tetap sheet bawah.
+- Mode latihan: kolom fokus terpusat (sekitar 720px), gerakan sekarang dan berikutnya berdampingan, timer besar. Mengubah ukuran jendela saat latihan tidak mengubah timer atau set.
+- Program: dua kolom (jadwal di kiri, rekap dan prediksi di kanan), laporan program dengan grid dua kolom dan batang mingguan yang memakai lebar ekstra.
+- Tren: grafik dalam grid dua kolom di desktop; tabel "Lihat tabel" memakai lebar penuh.
+- Setting: daftar bagian vertikal di kiri dan panel isi di kanan di desktop; ponsel tetap halaman bertumpuk.
+- Manifest `orientation: any` supaya tablet landscape bisa dipakai.
+- Pengujian: `e2e/responsive-pages.spec.ts` (semua halaman di 375, 768, 1024, 1440, 1920 px, gelap dan terang: tanpa gulir horizontal, axe) dan uji ubah ukuran untuk sheet gerakan, mode latihan, dan wizard. `LH_PRESET=desktop` untuk Lighthouse desktop.
+
+### Diubah
+- Uji e2e wizard program: sidebar tetap ada di tablet dan desktop, hanya ponsel yang layar penuh.
+
+### Catatan
+- Overlay berganti bentuk lewat CSS pada satu `<dialog>` (tanpa `matchMedia`), sehingga fokus terkunci, Esc, dan kembali fokus tetap bawaan browser dan tetap terbuka saat lebar berubah.
+- Bagian Setting tidak diganti nama; daftar yang ada (profil, kondisi, zona, alat, gerakan, tampilan, data, tentang) dipertahankan.
+- Statistik Lari tiga kolom (Cadence belum ditambahkan). Ukuran jendela PWA desktop ditentukan sistem operasi.
+
 ## [1.5.0] · 2026-12-04 · Layout desktop (shell, Profil, Lari)
 
 Di PC aplikasi sebelumnya hanya menampilkan layout ponsel yang dipusatkan. Sekarang ada layout tablet dan desktop untuk shell, Profil, dan Lari; ponsel tidak berubah (diverifikasi dengan perbandingan screenshot 375 px).

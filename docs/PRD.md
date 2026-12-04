@@ -5,11 +5,11 @@
 
 | | |
 | --- | --- |
-| **Versi saat ini** | 1.5.0 (2026-12-04) · Layout desktop: shell, Profil, Lari |
+| **Versi saat ini** | 1.6.0 (2026-12-04) · Layout desktop untuk semua halaman |
 | **Status** | Dipakai harian oleh pemilik (single user), live di Vercel |
 | **Deploy** | Vercel milik pemilik, dilindungi Deployment Protection (alamat sengaja tidak dicantumkan karena berisi data kesehatan) |
 | **Repo** | https://github.com/khaliladha11/hybrid-athlete-dashboard |
-| **Kualitas** | 101 file test, 1141 unit test lolos · 80 test e2e Playwright (51 mobile gelap, 27 desktop terang, 2 sandi) · build produksi lolos · CI GitHub Actions di setiap push & PR (actionlint, unit, audit, bundle, e2e, Lighthouse) |
+| **Kualitas** | 106 file test, 1190 unit test lolos · 88 test e2e Playwright utama + 138 uji responsif (project responsive) · build produksi lolos · CI GitHub Actions di setiap push & PR (actionlint, unit, audit, bundle, e2e, Lighthouse) |
 | **Dokumen terkait** | [README](../README.md) · [Panduan](GUIDE.md) · [Keterbatasan](LIMITATIONS.md) · [Dasar ilmiah](REFERENCES.md) · [Kredit](CREDITS.md) · [CHANGELOG](../CHANGELOG.md) · [TRAINING-LOGIC](TRAINING-LOGIC.md) · [ARCHITECTURE](ARCHITECTURE.md) · [DESIGN-SYSTEM](DESIGN-SYSTEM.md) · [Logo](brand/LOGO.md) · [ONBOARDING](ONBOARDING.md) · [SYNC](SYNC.md) · [Spesifikasi 0.13: PROGRAM-HIDUP](PROGRAM-HIDUP.md) · [Spesifikasi 1.4: PROGRAM-SETUP](PROGRAM-SETUP.md) · [STRENGTH-HIDUP](STRENGTH-HIDUP.md) · [Spesifikasi 0.15: INSIGHT](INSIGHT.md) · [Rencana 0.16 sampai 1.0: RELEASE-1.0](RELEASE-1.0.md) · [Audit media gerakan](movement-media-audit.md) · [Usulan gerakan 0.9](movement-library-proposal.md) · [NOTICE](../NOTICE.md) |
 
 **Legenda status:** ✅ Selesai · 🟡 Sebagian / ada keterbatasan · ⬜ Belum dibuat · 💡 Ide. Sejak 1.0.0 semua butir ⬜ adalah kandidat **Setelah 1.0** (§7) dan tidak masuk sebelum feature freeze dibuka.
@@ -262,7 +262,8 @@ Aturan ini berlaku untuk setiap fitur baru. Semuanya sudah diuji otomatis.
 
 | Fitur | Status | Catatan |
 | --- | --- | --- |
-| PWA installable, full-screen, safe area | ✅ | |
+| PWA installable, full-screen, safe area | ✅ | `orientation: any` sejak 1.6.0 (tablet landscape); ukuran jendela PWA desktop ditentukan sistem operasi |
+| Layout tablet dan desktop (shell rail/sidebar, semua halaman, overlay panel/dialog) | ✅ | 1.5.0 shell, Profil, Lari; 1.6.0 Strength, mode latihan, Program, Tren, Setting, onboarding, /unlock. Satu basis kode, CSS saja, ponsel tidak berubah ([DESIGN-SYSTEM §4a](DESIGN-SYSTEM.md)) |
 | Design system "Tag" (dark-first, aksen `#FC4C02`, Archivo + Geist Mono, StatRow, Segment Skyline, Week Ledger) | ✅ | 0.10.0-ui · [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). Rencana = warna intensitas, selesai = oranye |
 | Logo "Forward H" (AppBar, ikon PWA, favicon) | ✅ | 0.10.1 · [brand/LOGO.md](brand/LOGO.md). Di UI lewat `LogoMark`, hanya di AppBar |
 | Tema Sistem/Terang/Gelap tersimpan | ✅ | |
@@ -405,7 +406,7 @@ Ukuran: **S** ≈ < 1 hari · **M** ≈ 1–3 hari · **L** ≈ > 3 hari.
 | ~~**0.17 Terhubung & mudah dipasang**~~ ✅ ([RELEASE-1.0](RELEASE-1.0.md)) | Kirim workout lari (generator dan program) ke kalender intervals.icu sebagai workout terstruktur, diteruskan ke jam (ST tetap di aplikasi, Copy Set tetap); zona HR dan RPE di Setting; rapikan copy (em dash di `lib/`, istilah "Gita"); pemasangan mudah (Deploy to Vercel, INSTALL-WITH-AI.md, AGENTS.md, Vercel CLI) | Workout sampai ke jam tanpa menyalin, dan orang lain bisa memasang sendiri |
 | ~~**1.0 Rilis**~~ ✅ ([RELEASE-1.0](RELEASE-1.0.md)) | Jalur pembaruan untuk fork (GitHub Action membuka PR dari upstream, migrasi aman, langkah manual ditandai); panduan pengguna lengkap dan bantuan di aplikasi; feature freeze, semua dokumen diselaraskan, tag versi | Stabil dan mudah diperbarui tanpa edit kode |
 
-> 2026-12-04: **1.5.0** menambah layout tablet/desktop untuk shell, Profil, dan Lari (halaman lain menyusul). **1.4.1 dirilis** (perbaikan atas laporan pemilik: membuka di desktop setelah ponsel mengulang onboarding). Gate bertanya ke server sinkron sebelum wizard, ada jalur pulih tanpa sinkron (impor cadangan atau aktifkan sinkron), kartu "Profilmu ditemukan" di tengah wizard, dan perangkat yang onboarding-nya belum selesai tidak pernah menulis ke server. Ganti data lewat `/api/sync/replace` dengan snapshot dulu. Batasan tersisa di §6 #16.
+> 2026-12-04: **1.6.0** melengkapi layout tablet/desktop untuk semua halaman (Strength, mode latihan, Program, Tren, Setting, onboarding, /unlock, overlay) dengan uji lebar 375 sampai 1920 px. **1.5.0** menambah layout tablet/desktop untuk shell, Profil, dan Lari (halaman lain menyusul). **1.4.1 dirilis** (perbaikan atas laporan pemilik: membuka di desktop setelah ponsel mengulang onboarding). Gate bertanya ke server sinkron sebelum wizard, ada jalur pulih tanpa sinkron (impor cadangan atau aktifkan sinkron), kartu "Profilmu ditemukan" di tengah wizard, dan perangkat yang onboarding-nya belum selesai tidak pernah menulis ke server. Ganti data lewat `/api/sync/replace` dengan snapshot dulu. Batasan tersisa di §6 #16.
 
 > 2026-12-03 (2): **1.4.0 dirilis** sesuai [PROGRAM-SETUP.md](PROGRAM-SETUP.md): wizard "Buat program", tepat satu program aktif, dan Laporan program dengan Catatan Gita berbasis templat serta PNG rekap (semula opsional 1.4.x). Rumus kelengkapan Q3 dan aturan catatan di [TRAINING-LOGIC](TRAINING-LOGIC.md#laporan-program-140). Belum: tombol "Akhiri program" sebelum Hari H dan kelengkapan % di baris daftar.
 >
@@ -553,6 +554,7 @@ Disimpan sebagai riwayat; rinciannya di §4 dan CHANGELOG.
 | 1.0.0-rc.2 | 2026-11-02 | README baru, dasar ilmiah dengan label bukti, kredit, panduan pengguna & halaman Bantuan, keterbatasan, backlog setelah 1.0 |
 | **1.0.0** | 2026-11-02 | **Rilis stabil pertama.** Feature freeze. Dokumen diselaraskan dengan kode, audit akhir ([RELEASE-1.0 §12](RELEASE-1.0.md#12-audit-akhir-100-2026-11-02)), video pratinjau |
 | 1.1.0 | 2026-11-14 | Profil ringkas: saran Gita dilipat, carousel info Wellness, kartu "Minggu ini · lari", tombol Generate dihapus; ringkasan 7 hari & Week Ledger pindah ke Tren; bagikan kartu minggu ini sebagai PNG transparan (story/feed, teks terang/gelap, EN/ID) |
+| 1.6.0 | 2026-12-04 | Layout tablet dan desktop untuk semua halaman, overlay panel/dialog, mode latihan terpusat; uji responsif 375 sampai 1920 px gelap dan terang |
 | 1.5.0 | 2026-12-04 | Layout tablet dan desktop untuk shell (rail/sidebar), Profil, dan Lari; token layout; sheet jadi panel/dialog di desktop; ponsel tidak berubah |
 | 1.4.1 | 2026-12-04 | Perbaikan: perangkat atau browser baru memulihkan data dari server (atau menawarkan impor/aktifkan sinkron) alih-alih mengulang onboarding; perangkat belum mapan tidak menulis ke server; ganti data di semua perangkat dengan snapshot dulu |
 | 1.4.0 | 2026-12-03 | Setup program: wizard "Buat program" 6 langkah dengan hari disarankan dan jarak custom, tepat satu program aktif (nonaktif, susun ulang, duplikat, arsip, sinkron aktivasi), Laporan program (kelengkapan, total, bar mingguan, perkiraan, Catatan Gita) dan PNG rekap |

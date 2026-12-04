@@ -89,7 +89,7 @@ Aturan:
 - Pemisah dalam kartu memakai garis rambut 1px `--line`, bukan kartu bersarang.
 - Skala z-index: nav 20, header status-bar 30, sheet 40, toast 50.
 
-### 4a. Layout responsif (1.5.0)
+### 4a. Layout responsif (1.5.0, semua halaman 1.6.0)
 
 Satu basis kode, markup sama di semua lebar; tata letak berganti hanya lewat media query dan container query (tanpa deteksi lebar di JS, supaya tidak ada beda hydration atau lompatan layout). JS (`matchMedia`) hanya untuk perilaku yang memang beda.
 
@@ -107,6 +107,29 @@ Satu basis kode, markup sama di semua lebar; tata letak berganti hanya lewat med
 - Kartu menyesuaikan lebarnya sendiri lewat container query (mis. baris angka 3 kolom menjadi 2 di kolom sempit).
 - Hover hanya di bawah `@media (hover: hover) and (pointer: fine)` (varian `hover:`); area sentuh tetap ≥ 44px di semua lebar.
 - Tanpa gulir horizontal dari 320 sampai 2560; saat jendela diubah ukurannya tidak ada muat ulang dan state tidak hilang.
+
+**Lebar konten per rute** (`contentWidth` di `lib/nav.ts`, diterapkan `AppShell` lewat satu kelas): *wide* (konten maksimum 1120) untuk Profil, Lari, Strength, Program, Tren, Setting; *form* (40rem) untuk wizard program; *card* (35rem, tanpa sidebar) untuk onboarding dan /unlock; *reading* (45rem) untuk Bantuan, Offline, detail aktivitas; sisanya satu kolom sempit. Sesi mode latihan memakai kolom sempit sendiri.
+
+**Aturan grid halaman**
+- Urutan DOM sama di semua lebar (urutan Tab dan pembaca layar tidak berubah). Penempatan kolom memakai `grid-template-areas` (Profil), kolom kontrol + hasil (Lari, Strength), atau `order` dengan pembungkus `display: contents` (Program).
+- Kolom grid selalu `minmax(0, 1fr)` supaya konten panjang tidak mendorong lebar.
+- Kolom dibagi oleh lebar **kontainer**, bukan viewport: dua kolom mulai di `@[56rem]`, kontrol 340px + hasil di `@[61rem]`, kartu gerakan 2 kolom di `@[40rem]`. Di bawahnya satu kolom persis seperti ponsel.
+- Grafik Tren: grid 2 kolom di desktop, 1 kolom di bawahnya; "Lihat tabel" yang terbuka mengambil lebar penuh grid.
+- Setting: daftar bagian vertikal di kiri dan panel isi di kanan mulai 1024; di bawahnya halaman bertumpuk dengan navigasi bagian horizontal.
+
+**Aturan overlay** (satu `<dialog>` native, hanya gayanya yang berganti lewat CSS; tanpa JS lebar): di bawah 1024 sheet bawah; mulai 1024 panel kanan (sheet gerakan, maks 28rem) atau dialog tengah (pratinjau bagikan). Fokus terkunci, Esc menutup, fokus kembali ke pemicu, dan mengubah lebar jendela saat terbuka tidak menutupnya. PNG bagikan dan ekspor tetap berukuran tetap.
+
+**Pola container query**
+```
+<div class="@container">           <!-- penanda kontainer -->
+  <div class="grid gap-3 @[56rem]:grid-cols-2">…</div>
+</div>
+```
+Komponen yang dipakai di lebar berbeda (Segmented, StatRow, ChartCard) membaca lebar kontainernya sendiri, bukan viewport.
+
+**Mode latihan**: kolom fokus terpusat maks 720px; gerakan sekarang dan "Berikutnya" berdampingan di desktop, timer besar; ponsel tetap layar penuh. Mengubah lebar saat latihan tidak mengubah timer atau set yang tercatat.
+
+**Pengujian**: `e2e/responsive.spec.ts` dan `e2e/responsive-pages.spec.ts` (project `responsive`) memeriksa setiap halaman di 375, 768, 1024, 1440, 1920 px, gelap dan terang: tanpa gulir horizontal dan tanpa pelanggaran axe serius; plus uji ubah ukuran untuk sheet gerakan, mode latihan, wizard program, dan Lari.
 
 ## 5. Motion (dari `emil-design-eng` dan `mobile-native`)
 
@@ -251,7 +274,7 @@ Grafik bar SVG tanpa library. **Lebar bar ∝ durasi, tinggi bar ∝ kecepatan.*
 - `theme-color` gelap → `#0B0B0C`, terang → `#F7F7F6`.
 
 ### Movement Sheet
-- `surface-raised`, radius 24 atas, buka 320ms `--ease-drawer`, tutup 220ms. Isi `overscroll-behavior: contain`, padding bawah `calc(1rem + env(safe-area-inset-bottom))`.
+- `surface-raised`, radius 24 atas, buka 320ms `--ease-drawer`, tutup 220ms. Mulai 1024: panel kanan, tinggi penuh, maks 28rem. Isi `overscroll-behavior: contain`, padding bawah `calc(1rem + env(safe-area-inset-bottom))`.
 
 ### State
 - Loading: skeleton blok `subtle` (tanpa shimmer bergerak). Kosong: kalimat yang menyebut langkah berikutnya. Error: `ErrorState` yang ada, judul + saran tindakan, tanpa stack trace (PRD §3).

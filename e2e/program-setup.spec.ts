@@ -41,8 +41,9 @@ test.describe("setup program (1.4.0)", () => {
     await page.goto("/program");
     await page.getByRole("link", { name: "Buat program" }).first().click();
     await expect(page).toHaveURL(/\/program\/baru$/);
-    // Layar penuh: tanpa navigasi tab.
-    await expect(page.getByRole("navigation", { name: /Navigasi|Navigation/ })).toHaveCount(0);
+    // Ponsel: layar penuh tanpa navigasi tab. Tablet/desktop (1.6.0): sidebar atau rail tetap ada.
+    const phone = (page.viewportSize()?.width ?? 0) < 768;
+    await expect(page.getByRole("navigation", { name: /Navigasi|Navigation/ })).toHaveCount(phone ? 0 : 1);
     await expect(page.getByText("Langkah 1/6")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Acara" })).toBeFocused();
     await expectNoA11yViolations(page);

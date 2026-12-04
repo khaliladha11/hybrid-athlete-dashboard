@@ -154,7 +154,7 @@ export function SettingsView({ status = OFF, hrRefs, version = "" }: { status?: 
     <div className="space-y-4">
       {/* Langkah onboarding yang dilewati, di luar navigasi bagian (tidak ikut scroll spy). */}
       <PendingCard />
-      {/* Desktop (1.5.1, lebar kontainer >= 56rem): daftar bagian vertikal lengket di kiri, konten di kanan. Ponsel: chip horizontal seperti sebelumnya. */}
+      {/* Desktop (1.6.0, lebar kontainer >= 56rem): daftar bagian vertikal lengket di kiri, konten di kanan. Ponsel: chip horizontal seperti sebelumnya. */}
       <div className="space-y-4 @[56rem]:grid @[56rem]:grid-cols-[13rem_minmax(0,1fr)] @[56rem]:items-start @[56rem]:gap-8 @[56rem]:space-y-0">
       <nav
         ref={navRef}

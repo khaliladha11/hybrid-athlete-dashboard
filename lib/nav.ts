@@ -33,7 +33,7 @@ export function hidesBottomNav(pathname: string): boolean {
   return hidesSideNav(pathname) || pathname.startsWith("/program/baru");
 }
 
-/** Rail/sidebar tersembunyi (1.5.1): hanya onboarding dan kunci sandi; wizard program tetap berdampingan dengan sidebar di desktop. */
+/** Rail/sidebar tersembunyi (1.6.0): hanya onboarding dan kunci sandi; wizard program tetap berdampingan dengan sidebar di desktop. */
 export function hidesSideNav(pathname: string): boolean {
   return pathname.startsWith("/onboarding") || pathname === "/unlock";
 }

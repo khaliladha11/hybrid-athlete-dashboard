@@ -123,7 +123,7 @@ export function ProgramReport({ id, today, activities, oldest }: { id: string; t
   const pr = report.prediction;
 
   return (
-    // Desktop (1.5.1): grid dua kolom dari lebar kontainer 56rem; header, catatan Gita, grafik minggu, dan tombol bagikan selebar penuh.
+    // Desktop (1.6.0): grid dua kolom dari lebar kontainer 56rem; header, catatan Gita, grafik minggu, dan tombol bagikan selebar penuh.
     <div className="@container">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[56rem]:grid-cols-2 @[56rem]:items-start [&>*]:min-w-0 @[56rem]:[&>.rep-wide]:col-span-full">
       <div className="rep-wide">{back}</div>

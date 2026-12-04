@@ -30,7 +30,7 @@ export function Segmented<T extends string | number>({
       <legend id={id} className="t-label mb-2">
         {label}
       </legend>
-      {/* Container query (1.5.1): 4 kolom hanya bila lebar kolomnya cukup, bukan menurut lebar layar. */}
+      {/* Container query (1.6.0): 4 kolom hanya bila lebar kolomnya cukup, bukan menurut lebar layar. */}
       <div className="@container">
       <div
         role="radiogroup"
