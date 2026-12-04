@@ -74,6 +74,21 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Layout (1.5.0, DESIGN-SYSTEM 4a): breakpoint tablet 768, desktop 1024, lebar 1440. md/lg = bawaan Tailwind, ditulis ulang
+   supaya satu tempat. Konten maksimal 1120, gutter cair. */
+@theme {
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-wide: 90rem;
+}
+
+:root {
+  --sidebar-w: 16rem;
+  --rail-w: 5.5rem;
+  --content-max: 70rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
 :root {
   --dur-press: 140ms;
   --dur-pop: 180ms;

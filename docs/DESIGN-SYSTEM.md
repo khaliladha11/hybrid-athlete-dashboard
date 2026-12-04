@@ -89,6 +89,25 @@ Aturan:
 - Pemisah dalam kartu memakai garis rambut 1px `--line`, bukan kartu bersarang.
 - Skala z-index: nav 20, header status-bar 30, sheet 40, toast 50.
 
+### 4a. Layout responsif (1.5.0)
+
+Satu basis kode, markup sama di semua lebar; tata letak berganti hanya lewat media query dan container query (tanpa deteksi lebar di JS, supaya tidak ada beda hydration atau lompatan layout). JS (`matchMedia`) hanya untuk perilaku yang memang beda.
+
+| Token | Nilai | Arti |
+| --- | --- | --- |
+| `--breakpoint-md` | `48rem` (768) | tablet: rail kiri ringkas, BottomNav hilang |
+| `--breakpoint-lg` | `64rem` (1024) | desktop: sidebar penuh |
+| `--breakpoint-wide` | `90rem` (1440) | lebar: gutter dan grid melonggar |
+| `--sidebar-w` | `16rem` (256) | lebar sidebar desktop |
+| `--rail-w` | `5.5rem` (88) | lebar rail tablet |
+| `--content-max` | `70rem` (1120) | lebar konten maksimum, dipusatkan |
+| `--gutter` | `clamp(1rem, 3vw, 2.5rem)` | padding samping area konten |
+
+- Navigasi: ponsel BottomNav 5 tab; tablet rail (ikon + label); desktop sidebar (logo, 6 item termasuk Tren, bahasa, tema, status sinkron). Hanya satu `nav` yang terlihat; yang lain `display: none`.
+- Kartu menyesuaikan lebarnya sendiri lewat container query (mis. baris angka 3 kolom menjadi 2 di kolom sempit).
+- Hover hanya di bawah `@media (hover: hover) and (pointer: fine)` (varian `hover:`); area sentuh tetap ≥ 44px di semua lebar.
+- Tanpa gulir horizontal dari 320 sampai 2560; saat jendela diubah ukurannya tidak ada muat ulang dan state tidak hilang.
+
 ## 5. Motion (dari `emil-design-eng` dan `mobile-native`)
 
 ```css
