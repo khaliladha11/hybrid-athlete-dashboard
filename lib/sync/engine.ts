@@ -3,9 +3,13 @@
  * Satu putaran: ambil semua bagian → gabungkan dengan lokal → terapkan ke perangkat → kirim bagian
  * yang berubah dengan `baseRev` → bila konflik, gabungkan lagi dan ulang (maks 3 kali).
  * Gagal kirim tidak pernah membuang data lokal: kunci dirty tetap dan dicoba lagi nanti.
+ *
+ * Perangkat belum mapan (1.4.1): onboarding belum selesai di perangkat maupun di server. Perangkat seperti itu hanya
+ * boleh menarik: tidak pernah menulis bagian apa pun, supaya isian wizard bawaan di perangkat baru tidak menimpa data
+ * perangkat lain. Server kosong: tidak ada yang diubah (kunci dirty dan rev tetap, dikirim setelah onboarding selesai).
  */
-import { changedKeys, mergePart } from "./merge";
-import { hasData, PART_NAMES, type PartData, type PartName } from "./parts";
+import { changedKeys, mergeOnboarding, mergePart } from "./merge";
+import { hasData, PART_NAMES, serverHasRealData, type PartData, type PartName } from "./parts";
 
 export const MAX_RETRIES = 3;
 
@@ -97,6 +101,9 @@ export async function syncOnce(io: SyncIO): Promise<SyncMeta> {
     // Baca → gabung → terapkan berjalan sinkron (tanpa await), jadi tidak ada perubahan lokal di tengahnya.
     const local = io.readLocal();
     let meta = io.getMeta();
+    // Mapan = onboarding selesai di perangkat ini atau (setelah digabung) di server.
+    const established = !!mergeOnboarding(server.onboarding.data as PartData["onboarding"], local.onboarding)?.completedAt;
+    if (!established && !serverHasRealData(server)) return succeed(io);
     const apply: Partial<PartData> = {};
     const writes: { part: PartName; baseRev: number; data: unknown }[] = [];
     const sentGen: Partial<Record<PartName, number>> = {};
@@ -123,6 +130,7 @@ export async function syncOnce(io: SyncIO): Promise<SyncMeta> {
         send = m.dirty.length > 0 && !same(value, s.data);
       }
       if (!same(value, local[p])) (apply as Record<string, unknown>)[p] = value;
+      if (!established) send = false;
       if (send) {
         writes.push({ part: p, baseRev: s.rev, data: value });
         sentGen[p] = m.gen;

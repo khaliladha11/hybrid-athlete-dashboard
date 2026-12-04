@@ -144,6 +144,18 @@ export function emptyPart<K extends PartName>(name: K): PartData[K] {
   return (isListPart(name) ? [] : name === "preferences" ? {} : null) as PartData[K];
 }
 
+/**
+ * Server berisi data nyata milik pengguna (1.4.1)? Onboarding selesai, atau log/PR/sesi/check-in/program berisi,
+ * atau profil bernama. Setting saja tidak dihitung: selalu terisi nilai bawaan. Dipakai gate perangkat baru dan
+ * aturan "perangkat belum mapan tidak menulis".
+ */
+export function serverHasRealData(parts: Partial<Record<PartName, { data: unknown }>>): boolean {
+  if (parseOnboardingState(parts.onboarding?.data)?.completedAt) return true;
+  if ((["log", "prs", "sessions", "checkins", "program"] as const).some((p) => hasData(p, parts[p]?.data))) return true;
+  const name = (parts.profile?.data as { name?: unknown } | null | undefined)?.name;
+  return typeof name === "string" && name.trim().length > 0;
+}
+
 /** Bagian ini berisi data (bukan kosong)? */
 export function hasData(name: PartName, data: unknown): boolean {
   if (data === null || data === undefined) return false;

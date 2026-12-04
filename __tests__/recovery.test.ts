@@ -83,7 +83,9 @@ function device(store: SyncStore, initial: Partial<PartData> = {}) {
   };
 }
 
-const FULL: Partial<PartData> = { profile: { name: "Atlet Uji" }, log: [log("a"), log("b")], sessions: [session], checkins: [checkin], prs: [pr], program: '{"race":"hm"}' };
+/** Onboarding selesai: perangkat mapan boleh menulis (1.4.1). */
+const DONE = { version: 1 as const, currentStep: "summary" as const, completed: ["welcome" as const], skipped: [], termsVersion: 2, completedAt: "2026-01-01T00:00:00.000Z" };
+const FULL: Partial<PartData> = { onboarding: DONE, profile: { name: "Atlet Uji" }, log: [log("a"), log("b")], sessions: [session], checkins: [checkin], prs: [pr], program: '{"race":"hm"}' };
 
 describe("skenario 1 · HP hilang, pindah ke perangkat baru", () => {
   it("perangkat baru kosong mengambil semua bagian; data server tidak tertimpa", async () => {

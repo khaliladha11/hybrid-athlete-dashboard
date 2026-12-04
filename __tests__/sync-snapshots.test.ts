@@ -248,7 +248,9 @@ describe("epoch di klien: pulihkan ikut ke semua perangkat", () => {
 
   it("entri yang dihapus hidup lagi di kedua perangkat setelah pulihkan; dirty dibersihkan", async () => {
     const store = memorySyncStore();
-    const hp = device(store, { profile: { name: "Alex" }, log: [entry("a")] });
+    // Ponsel mapan (onboarding selesai): perangkat baru tidak pernah menulis (1.4.1).
+    const done = { version: 1 as const, currentStep: "summary" as const, completed: ["welcome" as const], skipped: [], termsVersion: 2, completedAt: "2026-01-01T00:00:00.000Z" };
+    const hp = device(store, { profile: { name: "Alex" }, log: [entry("a")], onboarding: done });
     await syncOnce(hp.io);
     const laptop = device(store);
     await syncOnce(laptop.io);
