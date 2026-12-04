@@ -5,7 +5,7 @@ import { baseProfile } from "@/lib/profile";
 import type { LogEntry } from "@/lib/progression";
 import { emptyMeta, syncOnce, type ServerParts, type SyncIO, type SyncMeta } from "@/lib/sync/engine";
 import { emptyPart, PART_NAMES, type PartData } from "@/lib/sync/parts";
-import { handleGet, handleListSnapshots, handleRestore } from "@/lib/sync/server";
+import { handleGet, handleListSnapshots, handleReplace, handleRestore } from "@/lib/sync/server";
 import { beforeRestoreId, dailyId, MAX_SNAPSHOTS, pruneIds, summarize, type SnapshotMeta } from "@/lib/sync/snapshots";
 import { memorySyncStore, redisSyncStore, RESTORE_SCRIPT, WRITE_SCRIPT, type SyncStore } from "@/lib/sync/store";
 
@@ -213,38 +213,40 @@ describe.each(makers)("snapshot harian & pulihkan (%s)", (_n, make) => {
   });
 });
 
+/** Perangkat uji: data lokal + meta di memori, terhubung ke store lewat logika server. */
+function device(store: SyncStore, initial: Partial<PartData> = {}) {
+  let local: PartData = { profile: null, settings: null, program: null, preferences: {}, onboarding: null, log: [], prs: [], sessions: [], checkins: [], ...initial };
+  let meta: SyncMeta = emptyMeta();
+  const io: SyncIO = {
+    async get() {
+      const out = await handleGet(store, baseProfile, at(5));
+      if ("blocked" in out) throw new Error(out.blocked);
+      const parts = Object.fromEntries(PART_NAMES.map((p) => [p, { ...out.parts[p], data: out.parts[p].data ?? emptyPart(p) }])) as ServerParts;
+      return { enabled: true, parts };
+    },
+    post: (w) => store.writeMany(w),
+    readLocal: () => local,
+    applyLocal: (c) => (local = { ...local, ...c }),
+    getMeta: () => meta,
+    setMeta: (m) => (meta = m),
+    now: () => "2026-01-05T12:00:00.000Z",
+  };
+  return {
+    io,
+    get local() {
+      return local;
+    },
+    get meta() {
+      return meta;
+    },
+    edit(change: Partial<PartData>) {
+      local = { ...local, ...change };
+      meta = { ...meta, parts: Object.fromEntries(Object.entries(meta.parts).map(([k, v]) => [k, k in change ? { ...v!, dirty: ["*"], gen: v!.gen + 1 } : v])) };
+    },
+  };
+}
+
 describe("epoch di klien: pulihkan ikut ke semua perangkat", () => {
-  function device(store: SyncStore, initial: Partial<PartData> = {}) {
-    let local: PartData = { profile: null, settings: null, program: null, preferences: {}, onboarding: null, log: [], prs: [], sessions: [], checkins: [], ...initial };
-    let meta: SyncMeta = emptyMeta();
-    const io: SyncIO = {
-      async get() {
-        const out = await handleGet(store, baseProfile, at(5));
-        if ("blocked" in out) throw new Error(out.blocked);
-        const parts = Object.fromEntries(PART_NAMES.map((p) => [p, { ...out.parts[p], data: out.parts[p].data ?? emptyPart(p) }])) as ServerParts;
-        return { enabled: true, parts };
-      },
-      post: (w) => store.writeMany(w),
-      readLocal: () => local,
-      applyLocal: (c) => (local = { ...local, ...c }),
-      getMeta: () => meta,
-      setMeta: (m) => (meta = m),
-      now: () => "2026-01-05T12:00:00.000Z",
-    };
-    return {
-      io,
-      get local() {
-        return local;
-      },
-      get meta() {
-        return meta;
-      },
-      edit(change: Partial<PartData>) {
-        local = { ...local, ...change };
-        meta = { ...meta, parts: Object.fromEntries(Object.entries(meta.parts).map(([k, v]) => [k, k in change ? { ...v!, dirty: ["*"], gen: v!.gen + 1 } : v])) };
-      },
-    };
-  }
 
   it("entri yang dihapus hidup lagi di kedua perangkat setelah pulihkan; dirty dibersihkan", async () => {
     const store = memorySyncStore();
@@ -293,5 +295,80 @@ describe("route /api/sync/restore & /api/sync/snapshots", () => {
     expect((await snaps.GET()).status).toBe(401);
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     expect(await (await snaps.GET()).json()).toEqual({ enabled: false, reason: "no-database" });
+  });
+});
+
+describe("ganti semua data (1.4.1)", () => {
+  const done = { version: 1 as const, currentStep: "summary" as const, completed: ["welcome" as const], skipped: [], termsVersion: 2, completedAt: "2026-01-01T00:00:00.000Z" };
+  const payload = (over: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      parts: { profile: { name: "Desktop" }, settings: null, program: null, preferences: {}, onboarding: { ...done, termsVersion: 1 }, log: [entry("z")], prs: [], sessions: [], checkins: [], ...over },
+    });
+  async function seeded() {
+    const store = memorySyncStore();
+    await store.writeMany([
+      { part: "profile", baseRev: 0, data: { name: "Ponsel" } },
+      { part: "onboarding", baseRev: 0, data: done },
+      { part: "log", baseRev: 0, data: [entry("a")] },
+    ]);
+    return store;
+  }
+
+  it("snapshot sebelum ganti diambil lebih dulu, lalu semua bagian diganti dan epoch naik", async () => {
+    const store = await seeded();
+    const out = await handleReplace(store, payload(), baseProfile, at(5, 14));
+    expect(out.status).toBe(200);
+    const undoId = (out.body as { undoId: string }).undoId;
+    expect(undoId.startsWith("before-replace-")).toBe(true);
+    const list = await handleListSnapshots(store);
+    expect(list.snapshots.map((s) => s.kind)).toEqual(["before-replace"]);
+    const snap = await store.getSnapshot(undoId);
+    expect(snap?.profile.data).toEqual({ name: "Ponsel" });
+    const all = await store.readAll();
+    expect(all.profile.data).toEqual({ name: "Desktop" });
+    expect((all.log.data as LogEntry[]).map((e) => e.id)).toEqual(["z"]);
+    expect(all.profile.epoch).toBe(1);
+    expect(all.profile.rev).toBe(2);
+    // Disclaimer yang sudah disetujui di server tidak mundur.
+    expect((all.onboarding.data as { termsVersion: number }).termsVersion).toBe(2);
+  });
+
+  it("perangkat lain menerima data baru persis lewat epoch, dan snapshot bisa memulihkan yang lama", async () => {
+    const store = await seeded();
+    const hp = device(store, { profile: { name: "Ponsel" }, log: [entry("a")], onboarding: done });
+    await syncOnce(hp.io);
+    await handleReplace(store, payload(), baseProfile, at(5, 14));
+    await syncOnce(hp.io);
+    expect(hp.local.profile).toEqual({ name: "Desktop" });
+    expect(hp.local.log.map((e) => e.id)).toEqual(["z"]);
+    const undo = (await handleListSnapshots(store)).snapshots.find((s) => s.kind === "before-replace")!;
+    expect((await handleRestore(store, JSON.stringify({ id: undo.id }), baseProfile, at(5, 15))).status).toBe(200);
+    await syncOnce(hp.io);
+    expect(hp.local.profile).toEqual({ name: "Ponsel" });
+  });
+
+  it("payload tidak valid ditolak tanpa snapshot dan tanpa tulisan", async () => {
+    const store = await seeded();
+    const before = JSON.stringify(await store.readAll());
+    for (const body of ["bukan json", "{}", JSON.stringify({ parts: { profile: null } }), payload({ log: "x" }), payload({ onboarding: { version: 9 } })]) {
+      expect((await handleReplace(store, body, baseProfile, at(5, 14))).status, body).toBe(400);
+    }
+    expect((await handleReplace(store, "x".repeat(1024 * 1024 + 1), baseProfile, at(5, 14))).status).toBe(413);
+    expect((await handleListSnapshots(store)).snapshots).toEqual([]);
+    expect(JSON.stringify(await store.readAll())).toBe(before);
+  });
+
+  it("data dari versi aplikasi lebih baru tidak ditimpa; snapshot yang gagal menghentikan penggantian", async () => {
+    const store = await seeded();
+    await store.setSchema(DATA_SCHEMA_VERSION + 1);
+    expect((await handleReplace(store, payload(), baseProfile, at(5, 14))).status).toBe(409);
+    expect((await handleListSnapshots(store)).snapshots).toEqual([]);
+
+    const store2 = await seeded();
+    await handleReplace(store2, payload(), baseProfile, at(5, 14));
+    // Id yang sama (milidetik sama) sudah ada: tidak diganti tanpa snapshot baru.
+    const again = await handleReplace(store2, payload({ profile: { name: "Lagi" } }), baseProfile, at(5, 14));
+    expect(again).toEqual({ status: 409, body: { error: "snapshot" } });
+    expect((await store2.readAll()).profile.data).toEqual({ name: "Desktop" });
   });
 });

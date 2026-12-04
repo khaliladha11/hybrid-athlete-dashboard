@@ -18,7 +18,7 @@ import type { PasscodeConfig } from "@/lib/auth/config";
 import type { RedisConfig } from "@/lib/redis";
 import { emptyPart, isPartName, PART_NAMES, validatePart, type PartData, type PartName } from "./parts";
 import { mergeOnboarding } from "./merge";
-import { beforeMigrateId, beforeRestoreId, dailyId, isSnapshotId, pruneIds, serverHasData, sortSnapshots, summarize, type SnapshotKind, type SnapshotParts } from "./snapshots";
+import { beforeMigrateId, beforeReplaceId, beforeRestoreId, dailyId, isSnapshotId, pruneIds, serverHasData, sortSnapshots, summarize, type SnapshotKind, type SnapshotParts } from "./snapshots";
 import type { PartWrite, StoredPart, SyncStore, WriteResult } from "./store";
 
 export const MAX_BODY_BYTES = 1024 * 1024;
@@ -151,4 +151,45 @@ export async function handlePost(store: SyncStore, rawBody: string, base: Athlet
     status: 200,
     body: { enabled: true, results: results.map((r) => (r.ok ? r : { ...r, data: clean(r.part, r.data, base) })) },
   };
+}
+
+export type ReplaceOutcome = { status: 200; body: { enabled: true; undoId: string } } | { status: 400 | 409 | 413; body: { error: string } };
+
+/**
+ * Ganti semua data di server dengan data satu perangkat (1.4.1): pilihan sadar di wizard perangkat baru ("Ganti data di
+ * semua perangkat"). Snapshot "sebelum ganti" diambil lebih dulu (bisa dipulihkan dari Riwayat cadangan). Penulisan memakai
+ * `restoreAll`, yang menaikkan `rev` dan `epoch` sehingga perangkat lain menerima data baru persis. Kemajuan onboarding dan
+ * persetujuan disclaimer tidak mundur, seperti pada pulihkan.
+ */
+export async function handleReplace(store: SyncStore, rawBody: string, base: AthleteProfile, now = new Date()): Promise<ReplaceOutcome> {
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) return { status: 413, body: { error: "too_large" } };
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return { status: 400, body: { error: "invalid" } };
+  }
+  const parts = (body as { parts?: unknown })?.parts;
+  if (!parts || typeof parts !== "object" || Array.isArray(parts)) return { status: 400, body: { error: "invalid" } };
+  const nowMs = now.getTime();
+  const data = {} as Record<PartName, unknown>;
+  for (const p of PART_NAMES) {
+    if (!(p in parts)) return { status: 400, body: { error: "invalid" } };
+    let v = validatePart(p, (parts as Record<string, unknown>)[p], base);
+    if (v === undefined) return { status: 400, body: { error: "invalid" } };
+    if (p === "log") v = compactTombstones(v as PartData["log"], nowMs);
+    if (p === "prs") v = compactPrTombstones(v as PartData["prs"], nowMs);
+    if (p === "sessions") v = compactSessionTombstones(v as PartData["sessions"], nowMs);
+    if (p === "checkins") v = compactCheckinTombstones(v as PartData["checkins"], nowMs);
+    data[p] = v;
+  }
+  if ((await store.getSchema()) > DATA_SCHEMA_VERSION) return { status: 409, body: { error: "schema_newer" } };
+  const iso = now.toISOString();
+  const undoId = beforeReplaceId(iso);
+  const current = cleanAll(await store.readAll(), base);
+  // Tanpa snapshot tidak ada penggantian: bila gagal disimpan, data server tidak disentuh.
+  if (!(await takeSnapshot(store, "before-replace", undoId, current, iso))) return { status: 409, body: { error: "snapshot" } };
+  data.onboarding = mergeOnboarding(data.onboarding as OnboardingState | null, current.onboarding.data as OnboardingState | null);
+  await store.restoreAll(data);
+  return { status: 200, body: { enabled: true, undoId } };
 }
