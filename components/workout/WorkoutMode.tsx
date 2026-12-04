@@ -112,7 +112,8 @@ export function WorkoutMode({ todayDone }: { todayDone?: TodayDone }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-0 z-40 overflow-y-auto overscroll-contain bg-bg">
-      <div className="safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]">{children}</div>
+      {/* Tablet/desktop (1.5.1): kolom fokus ~736px di tengah; kolom ganda di dalamnya lewat container query. */}
+      <div className="@container safe-x mx-auto w-full max-w-xl pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-[46rem] md:px-[var(--gutter)] md:pt-8">{children}</div>
     </div>
   );
 }
@@ -168,9 +169,10 @@ function Running({
   const total = setsPlanned(s);
   const elapsed = Math.max(0, Math.floor((now - Date.parse(s.startedAt)) / 1000));
 
+  const next = items[i + 1];
   return (
-    <div className="space-y-4">
-      <header className="flex items-center justify-between gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[40rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @[40rem]:items-start">
+      <header className="flex items-center justify-between gap-3 @[40rem]:col-span-full">
         <Link href="/strength" className={`${BUTTON.base} ${BUTTON.ghost} -ml-3 px-3`} aria-label={t.backAria}>
           {t.back}
         </Link>
@@ -179,7 +181,7 @@ function Running({
         </p>
       </header>
 
-      <div>
+      <div className="@[40rem]:col-span-full">
         <p className="text-[13px] text-muted">{s.workout.title}</p>
         <div className="mt-2 flex items-center gap-3">
           <div
@@ -199,12 +201,13 @@ function Running({
       </div>
 
       {sameDay && (
-        <p role="note" className="rounded-inner border border-line bg-surface p-3 text-[13px]">
+        <p role="note" className="rounded-inner border border-line bg-surface p-3 text-[13px] @[40rem]:col-span-full">
           <span className="t-label mr-1 text-brand-ink">{t.gita}</span>
           {sameDay.message}
         </p>
       )}
 
+      <div className="grid gap-4">
       {s.timer && left !== undefined && left > 0 ? (
         <TimerPanel kind={s.timer.kind} left={left} onExtend={() => save(extendRest(s, Date.now()))} onSkip={() => save(skipTimer(s))} />
       ) : (
@@ -239,6 +242,21 @@ function Running({
           {t.next}
         </button>
       </nav>
+      </div>
+
+      <div className="grid gap-4">
+      {/* Desktop: pratinjau gerakan berikutnya di samping gerakan sekarang. */}
+      <section aria-label={t.nextUp} className="hidden rounded-card border border-line bg-surface p-4 @[40rem]:block">
+        <p className="t-label">{t.nextUp}</p>
+        {next ? (
+          <button type="button" onClick={() => save(goTo(s, i + 1))} className="pressable mt-2 flex min-h-11 w-full items-start justify-between gap-2 rounded-inner text-left hover:bg-subtle">
+            <span className="min-w-0 text-body font-semibold">{next.movement}</span>
+            <span className="tabular shrink-0 text-body font-semibold">{formatVolume(next, locale)}</span>
+          </button>
+        ) : (
+          <p className="mt-2 text-[14px] text-muted">{t.lastMove}</p>
+        )}
+      </section>
 
       <details className="rounded-card border border-line bg-surface p-4">
         <summary className="min-h-11 cursor-pointer content-center text-body font-semibold">{t.all(items.length)}</summary>
@@ -271,18 +289,19 @@ function Running({
           <MuscleSummary movements={items.filter((x) => x.phase === "main").map((x) => x.movement)} />
         </div>
       </details>
+      </div>
 
-      <div className="space-y-3 rounded-card border border-line bg-surface p-4">
+      <div className="space-y-3 rounded-card border border-line bg-surface p-4 @[40rem]:col-span-full">
         <p className="text-[13px] text-muted">
           {wake === "on" ? t.wakeOn : wake === "unsupported" ? t.wakeUnsupported : t.wakeOff}
         </p>
         {canVibrate() && <Switch checked={vib} onChange={(v) => setVib(v ? "1" : "0")} label={t.vibrate} />}
       </div>
 
-      <button type="button" onClick={onFinish} className={`${BUTTON.base} ${BUTTON.primary} ${BUTTON.lg} w-full`}>
+      <button type="button" onClick={onFinish} className={`${BUTTON.base} ${BUTTON.primary} ${BUTTON.lg} w-full @[40rem]:col-span-full`}>
         {allDone(s) ? t.finish : t.end}
       </button>
-      <div className="flex justify-center">
+      <div className="flex justify-center @[40rem]:col-span-full">
         <ConfirmButton size="md" label={t.cancel} confirmLabel={t.cancelConfirm} onConfirm={onCancel} />
       </div>
 
@@ -307,7 +326,7 @@ function TimerPanel({ kind, left, onExtend, onSkip }: { kind: "rest" | "hold"; l
       className="rounded-card border border-line-strong bg-surface p-5 text-center shadow-card"
     >
       <p className="t-label">{kind === "rest" ? t.rest : t.hold}</p>
-      <p className="t-display tabular mt-1" role="timer" aria-live="off">
+      <p className="t-display tabular mt-1 @[40rem]:text-[64px]" role="timer" aria-live="off">
         {clock(left)}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
