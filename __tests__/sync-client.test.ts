@@ -90,7 +90,7 @@ describe("aktivasi pertama", () => {
     const store = memorySyncStore();
     await syncOnce(device(store, { profile: { name: "Alex" }, settings: { ...settingsPart, conditions: ["shin"] }, log: [entry("a")], onboarding: onboarded() }).io);
     const laptop = device(store, { profile: { name: "Default" }, settings: settingsPart, log: [entry("b", "2026-01-06")] });
-    await syncOnce(laptop.io);
+    await syncOnce(laptop.io, { restore: true });
     expect(laptop.local.profile).toEqual({ name: "Alex" });
     expect(laptop.local.settings?.conditions).toEqual(["shin"]);
     expect(laptop.local.log.map((e) => e.id)).toEqual(["a", "b"]);
@@ -105,7 +105,7 @@ describe("dua perangkat", () => {
     const hp = device(store, { profile: { name: "Alex" }, settings: settingsPart, onboarding: onboarded() });
     await syncOnce(hp.io);
     const laptop = device(store);
-    await syncOnce(laptop.io);
+    await syncOnce(laptop.io, { restore: true }); // perangkat baru: pulihkan sadar
     return { store, hp, laptop };
   }
 
@@ -159,7 +159,7 @@ describe("dua perangkat", () => {
 describe("kegagalan", () => {
   it("gagal kirim → status belum terkirim, dirty tetap, data lokal tidak dibuang", async () => {
     const store = memorySyncStore();
-    const hp = device(store, { profile: { name: "Alex" } });
+    const hp = device(store, { profile: { name: "Alex" }, onboarding: onboarded() });
     await syncOnce(hp.io);
     hp.edit({ program: '{"race":"10k"}' });
     hp.opts.failPost = true;
@@ -175,7 +175,7 @@ describe("kegagalan", () => {
 
   it("konflik terus-menerus → ulang maks 3 kali lalu status konflik", async () => {
     const store = memorySyncStore();
-    const hp = device(store, { profile: { name: "Alex" } });
+    const hp = device(store, { profile: { name: "Alex" }, onboarding: onboarded() });
     await syncOnce(hp.io);
     hp.edit({ profile: { name: "Alex 2" } });
     const before = hp.posts.length;
@@ -194,7 +194,7 @@ describe("kegagalan", () => {
 
   it("perubahan selama request tetap dirty dan terkirim berikutnya", async () => {
     const store = memorySyncStore();
-    const hp = device(store, { profile: { name: "Alex" } });
+    const hp = device(store, { profile: { name: "Alex" }, onboarding: onboarded() });
     await syncOnce(hp.io);
     hp.edit({ profile: { name: "A1" } });
     hp.onPost = () => {
@@ -221,5 +221,119 @@ describe("kegagalan", () => {
     const before = hp.posts.length;
     await syncOnce(hp.io);
     expect(hp.posts.length).toBe(before);
+  });
+});
+
+describe("perangkat belum mapan (1.4.1)", () => {
+  // Isian wizard bawaan di perangkat baru: nama dan Setting bawaan, onboarding belum selesai.
+  const half = (): Partial<PartData> => ({
+    profile: { name: "Desktop Baru" },
+    settings: { ...settingsPart, conditions: [] },
+    onboarding: { ...initialState(), currentStep: "conditions", completed: ["welcome", "terms", "profile"], termsVersion: 2 },
+  });
+  const phoneData = (): Partial<PartData> => ({
+    profile: { name: "Atlet Ponsel" },
+    settings: { ...settingsPart, conditions: ["shin"] },
+    log: [entry("a")],
+    onboarding: onboarded(),
+  });
+
+  it("sinkron di latar tidak menarik dan tidak menulis di perangkat belum mapan", async () => {
+    const store = memorySyncStore();
+    await syncOnce(device(store, phoneData()).io);
+    const before = JSON.stringify(await store.readAll());
+    for (const initial of [{}, half()]) {
+      const desktop = device(store, initial);
+      const localBefore = JSON.stringify(desktop.local);
+      const m = await syncOnce(desktop.io);
+      expect(m.state).toBe("ok");
+      expect(desktop.posts).toEqual([]);
+      expect(JSON.stringify(desktop.local)).toBe(localBefore);
+    }
+    expect(JSON.stringify(await store.readAll())).toBe(before);
+  });
+
+  it("pulihkan sadar tanpa data nyata di server → tidak ada yang berubah", async () => {
+    const store = memorySyncStore();
+    const desktop = device(store, half());
+    const localBefore = JSON.stringify(desktop.local);
+    await syncOnce(desktop.io, { restore: true });
+    expect(desktop.posts).toEqual([]);
+    expect(JSON.stringify(desktop.local)).toBe(localBefore);
+  });
+
+  it("perangkat baru + data di server → data identik, tidak ada yang dikirim", async () => {
+    const store = memorySyncStore();
+    await syncOnce(device(store, phoneData()).io);
+    const before = JSON.stringify(await store.readAll());
+    const desktop = device(store);
+    await syncOnce(desktop.io, { restore: true });
+    expect(desktop.posts).toEqual([]);
+    expect(desktop.local.profile).toEqual({ name: "Atlet Ponsel" });
+    expect(desktop.local.settings?.conditions).toEqual(["shin"]);
+    expect(desktop.local.log.map((e) => e.id)).toEqual(["a"]);
+    expect(desktop.local.onboarding?.completedAt).toBeTruthy();
+    expect(JSON.stringify(await store.readAll())).toBe(before);
+  });
+
+  it("perangkat baru + server kosong → tidak mengirim dan tidak mengubah meta; kunci dirty tetap", async () => {
+    const store = memorySyncStore();
+    const desktop = device(store, half());
+    desktop.edit({ profile: { name: "Desktop Baru 2" } });
+    const dirtyBefore = desktop.meta.parts.profile?.dirty;
+    expect(dirtyBefore?.length).toBeGreaterThan(0);
+    await syncOnce(desktop.io);
+    expect(desktop.posts).toEqual([]);
+    expect((await store.readAll()).profile).toEqual({ rev: 0, epoch: 0, data: null });
+    expect(desktop.meta.parts.profile?.dirty).toEqual(dirtyBefore);
+    expect(desktop.meta.parts.profile?.rev ?? null).toBeNull();
+  });
+
+  it("wizard setengah jadi tidak pernah terkirim, juga bila server hanya punya log tanpa onboarding selesai", async () => {
+    const store = memorySyncStore();
+    await store.writeMany([{ part: "log", baseRev: 0, data: [entry("a")] }]);
+    const desktop = device(store, half());
+    await syncOnce(desktop.io, { restore: true });
+    expect(desktop.posts).toEqual([]);
+    expect((await store.readAll()).profile.data).toBeNull();
+    expect(desktop.local.log.map((e) => e.id)).toEqual(["a"]);
+  });
+
+  it("setelah onboarding selesai, isian wizard terkirim sebagai aktivasi pertama", async () => {
+    const store = memorySyncStore();
+    const desktop = device(store, half());
+    await syncOnce(desktop.io);
+    desktop.edit({ onboarding: onboarded() });
+    await syncOnce(desktop.io);
+    const all = await store.readAll();
+    expect(all.profile.data).toEqual({ name: "Desktop Baru" });
+    expect((all.onboarding.data as OnboardingState).completedAt).toBeTruthy();
+  });
+
+  it("regresi: desktop setengah wizard lebih dulu, ponsel sinkron pertama → data ponsel tidak tertimpa", async () => {
+    const store = memorySyncStore();
+    await syncOnce(device(store, half()).io);
+    const phone = device(store, phoneData());
+    await syncOnce(phone.io);
+    expect(phone.local.profile).toEqual({ name: "Atlet Ponsel" });
+    expect(phone.local.settings?.conditions).toEqual(["shin"]);
+    expect((await store.readAll()).profile.data).toEqual({ name: "Atlet Ponsel" });
+  });
+
+  it("dua perangkat: ponsel mendorong, desktop baru menarik, lalu perubahan ponsel sampai ke desktop", async () => {
+    const store = memorySyncStore();
+    const phone = device(store, phoneData());
+    await syncOnce(phone.io);
+    const desktop = device(store);
+    await syncOnce(desktop.io, { restore: true });
+    expect(desktop.local.profile).toEqual(phone.local.profile);
+    phone.edit({ profile: { name: "Atlet Ponsel 2" } });
+    await syncOnce(phone.io);
+    await syncOnce(desktop.io);
+    expect(desktop.local.profile).toEqual({ name: "Atlet Ponsel 2" });
+    // Desktop sudah mapan: perubahannya sendiri sampai ke server.
+    desktop.edit({ log: [...desktop.local.log, entry("d")] });
+    await syncOnce(desktop.io);
+    expect(((await store.readAll()).log.data as LogEntry[]).map((e) => e.id)).toEqual(["a", "d"]);
   });
 });

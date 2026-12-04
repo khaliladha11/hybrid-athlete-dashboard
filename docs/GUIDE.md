@@ -99,6 +99,15 @@ Tanpa sinkron, pengaturan dan log latihan tersimpan di perangkat itu saja (lihat
 
 Hal yang belum bisa dilakukan aplikasi (HRV Huawei, jam Huawei hanya menerima lari, split per km vs Strava, data satu perangkat tanpa sinkron, dan lainnya) ada di **[LIMITATIONS.md](LIMITATIONS.md)**.
 
+### Membuka di perangkat lain
+
+Data aplikasi tersimpan di perangkat tempat kamu memakainya. Supaya browser atau perangkat lain tidak mulai dari nol:
+
+- **Sinkron aktif** (sandi aplikasi + database Upstash terpasang): buka alamatmu di perangkat baru dan masukkan sandi. Aplikasi memeriksa server, memulihkan datamu, dan langsung membuka Profil dengan catatan "Data dipulihkan dari perangkat lain". Bila disclaimer sudah diperbarui, kamu menyetujuinya sekali.
+- **Sinkron belum aktif:** di langkah pertama pilih **Impor cadangan dari perangkat lain** (ekspor dulu dari Setting › Data & cadangan di perangkat asal) atau **Aktifkan sinkron** (panduan singkat). **Mulai dari awal** tetap ada.
+- **Sudah terlanjur mengisi wizard di perangkat baru?** Bila server sudah berisi datamu, aplikasi bertanya sekali: **Pakai data yang sudah ada** (bawaan) atau **Ganti data di semua perangkat**. Versi lama disimpan dulu dan bisa dipulihkan di Setting › Riwayat cadangan.
+- Perangkat yang belum menyelesaikan onboarding tidak mengirim apa pun ke server, jadi isian setengah jadi tidak bisa menimpa data di ponselmu.
+
 ## Memasang
 
 Gratis, sekitar 15 menit, tanpa menulis kode. Hasilnya aplikasi di layar utama HP yang membaca data latihanmu sendiri dari intervals.icu, berjalan di akun Vercel milikmu sendiri. Mau dipandu asisten AI? Pakai [INSTALL-WITH-AI.md](../INSTALL-WITH-AI.md); rahasia tetap kamu ketik sendiri, tidak pernah di chat.

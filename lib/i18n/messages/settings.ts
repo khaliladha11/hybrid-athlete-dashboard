@@ -62,7 +62,7 @@ export const SETTINGS = dict(
     },
     history: {
       title: "Riwayat cadangan",
-      kind: { daily: "Harian", "before-restore": "Sebelum pulihkan", "before-migrate": "Sebelum pembaruan data" },
+      kind: { daily: "Harian", "before-restore": "Sebelum pulihkan", "before-migrate": "Sebelum pembaruan data", "before-replace": "Sebelum data diganti" },
       entries: (n: number) => `${n} entri log`,
       profile: "profil",
       settings: "setting",
@@ -317,7 +317,7 @@ export const SETTINGS = dict(
     },
     history: {
       title: "Backup history",
-      kind: { daily: "Daily", "before-restore": "Before restore", "before-migrate": "Before data update" },
+      kind: { daily: "Daily", "before-restore": "Before restore", "before-migrate": "Before data update", "before-replace": "Before data replaced" },
       entries: (n) => `${n} log ${n === 1 ? "entry" : "entries"}`,
       profile: "profile",
       settings: "settings",

@@ -51,7 +51,9 @@ describe("antrean sinkron saat offline (0.12)", () => {
 
   it("beberapa putaran offline tidak membuang data; terkirim saat online", async () => {
     let online = false;
-    let local: PartData = { ...empty(), checkins: [entry] };
+    // Perangkat mapan (onboarding selesai); perangkat baru tidak pernah menulis (1.4.1).
+    const onboarding = { version: 1 as const, currentStep: "summary" as const, completed: ["welcome" as const], skipped: [], termsVersion: 2, completedAt: "2026-10-01T00:00:00.000Z" };
+    let local: PartData = { ...empty(), onboarding, checkins: [entry] };
     let meta: SyncMeta = { ...emptyMeta(), parts: { checkins: { rev: 0, dirty: ["*"], gen: 1 } } };
     const server: Record<string, { rev: number; data: unknown }> = {};
     const io: SyncIO = {

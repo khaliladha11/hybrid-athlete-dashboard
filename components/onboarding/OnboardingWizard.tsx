@@ -17,7 +17,6 @@ import {
   back,
   canContinue,
   completeTour,
-  connectDecision,
   chooseConditions,
   confirmProtection,
   gateDecision,
@@ -37,8 +36,10 @@ import { useOnboardingState } from "@/lib/onboarding-store";
 import { useInstallState } from "@/lib/install-prompt";
 import { PREF_KEYS } from "@/lib/preference-keys";
 import { readStored } from "@/lib/preferences";
-import { syncNow } from "@/lib/sync/client";
-import type { Availability } from "@/lib/sync/server";
+import { probeServer, replaceServer } from "@/lib/sync/client";
+import { DOCS } from "@/lib/docs-links";
+import { restoreAndFinish } from "./restore";
+import { useServerProbe } from "./useServerProbe";
 import { useAthleteSettings, useIsClient, useResolvedProfile } from "@/lib/settings-store";
 import { ConnectionStep } from "./ConnectionStep";
 import { InstallStep } from "./InstallStep";
@@ -53,7 +54,7 @@ const ZONE_PATHS: ZonePath[] = ["vdot", "manual", "estimate"];
 const now = () => new Date().toISOString();
 
 /** Wizard `/onboarding` (docs/ONBOARDING.md §3–4). Langkah 3, 4, 9 dilewati otomatis sampai 0.11.1. */
-export function OnboardingWizard() {
+export function OnboardingWizard({ syncEnabled = false }: { syncEnabled?: boolean }) {
   const ready = useIsClient();
   const router = useRouter();
   const tour = useTour();
@@ -72,6 +73,14 @@ export function OnboardingWizard() {
   const [zoneDraft, setZoneDraft] = useState<ZonePath | null>(null);
   const zonePath = zoneDraft ?? state.zonePath;
   const [importMsg, setImportMsg] = useState<string | null>(null);
+  // Jaring pengaman (1.4.1): bila server sinkron berisi data, tawarkan memulihkan kapan pun wizard terbuka.
+  const { result: probe, retry } = useServerProbe(syncEnabled, step);
+  const [foundDismissed, setFoundDismissed] = useState(false);
+  const [busy, setBusy] = useState<"restore" | "replace" | "check" | null>(null);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [ask, setAsk] = useState<{ skipTour: boolean } | null>(null);
+
+  const found = syncEnabled && probe === "restorable" && !foundDismissed && !ask;
 
   const ctx = {
     name: settings.profile.name ?? resolved.name,
@@ -104,6 +113,45 @@ export function OnboardingWizard() {
   const next = () => save(advance(state, ctx, now(), env));
   const later = () => save(skip(state, env));
 
+  const restore = async () => {
+    setBusy("restore");
+    setErrMsg(null);
+    const ok = await restoreAndFinish();
+    setBusy(null);
+    if (ok) router.replace("/");
+    else setErrMsg(t.found.failed);
+  };
+
+  const complete = (skipTour: boolean) => {
+    const done = advance(state, ctx, now(), env);
+    save(skipTour ? completeTour(done, now()) : done);
+    if (!skipTour) tour.start();
+  };
+
+  // Selesai dengan sengaja: bila server sudah berisi data, tanya dulu sekali (bawaan: pakai data yang ada).
+  const finish = async (skipTour: boolean) => {
+    if (!syncEnabled) return complete(skipTour);
+    setBusy("check");
+    setErrMsg(null);
+    const r = await probeServer();
+    setBusy(null);
+    if (r === "restorable") setAsk({ skipTour });
+    else complete(skipTour);
+  };
+
+  const replaceAll = async () => {
+    if (!ask) return;
+    setBusy("replace");
+    setErrMsg(null);
+    const done = advance(state, ctx, now(), env);
+    const ok = await replaceServer(ask.skipTour ? completeTour(done, now()) : done);
+    setBusy(null);
+    if (!ok) return setErrMsg(t.ask.replaceFailed);
+    setAsk(null);
+    router.replace("/");
+    if (!ask.skipTour) tour.start();
+  };
+
   const importFile = async (file: File) => {
     const r = await importBackupFile(file, locale);
     setImportMsg(r.message);
@@ -134,14 +182,60 @@ export function OnboardingWizard() {
         )}
       </div>
 
+      {found && (
+        <section aria-labelledby="found-title" className="space-y-3 rounded-card border border-line bg-surface p-4">
+          <h2 id="found-title" className="text-[17px] leading-snug font-semibold">
+            {t.found.title}
+          </h2>
+          <p className="text-body text-muted">{t.found.body}</p>
+          <button type="button" onClick={restore} disabled={busy !== null} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} w-full`}>
+            {busy === "restore" ? t.found.restoring : t.found.restore}
+          </button>
+          <button type="button" onClick={() => setFoundDismissed(true)} disabled={busy !== null} className={`${BUTTON.base} ${BUTTON.ghost} w-full`}>
+            {t.found.keep}
+          </button>
+          {errMsg && (
+            <p role="status" className="text-[13px] font-semibold text-danger-ink">
+              {errMsg}
+            </p>
+          )}
+        </section>
+      )}
+
       {step === "welcome" && (
         <div className="space-y-4">
           <p className="text-body text-muted">{t.welcome}</p>
+          {syncEnabled && probe === "unreachable" && (
+            <div className="space-y-2 rounded-inner bg-subtle p-3">
+              <p role="status" className="text-[13px] text-muted">
+                {t.unreachable}
+              </p>
+              <button type="button" onClick={retry} className={`${BUTTON.base} ${BUTTON.secondary} w-full`}>
+                {t.retry}
+              </button>
+            </div>
+          )}
+          {!syncEnabled && (
+            <section aria-labelledby="other-device-title" className="space-y-3 rounded-card border border-line bg-surface p-4">
+              <h2 id="other-device-title" className="text-[17px] leading-snug font-semibold">
+                {t.otherDevice.title}
+              </h2>
+              <p className="text-body text-muted">{t.otherDevice.body}</p>
+              <ImportButton onFile={importFile} label={t.otherDevice.importOther} />
+              <a href={DOCS.upstash} target="_blank" rel="noreferrer" className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.secondary} w-full`}>
+                {t.otherDevice.enableSync}
+              </a>
+            </section>
+          )}
           <button type="button" onClick={next} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} w-full`}>
-            {t.start}
+            {syncEnabled ? t.start : t.otherDevice.startFresh}
           </button>
-          <ConnectButton onDone={(path) => router.replace(path)} />
-          <ImportButton onFile={importFile} />
+          {syncEnabled && (
+            <>
+              <ConnectButton onDone={(path) => router.replace(path)} />
+              <ImportButton onFile={importFile} label={t.importBackup} />
+            </>
+          )}
           {importMsg && (
             <p role="status" className={`text-[13px] font-semibold ${importMsg.startsWith("✓") ? "text-success-ink" : "text-danger-ink"}`}>
               {importMsg}
@@ -247,6 +341,27 @@ export function OnboardingWizard() {
 
       {step === "summary" && <Summary state={state} choice={choice} zonePath={zonePath} standalone={standalone} />}
 
+      {step === "summary" && ask && (
+        <section aria-labelledby="ask-title" className="space-y-3 rounded-card border border-line bg-surface p-4">
+          <h2 id="ask-title" className="text-[17px] leading-snug font-semibold">
+            {t.ask.title}
+          </h2>
+          <p className="text-body text-muted">{t.ask.body}</p>
+          <button type="button" onClick={restore} disabled={busy !== null} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} w-full`}>
+            {busy === "restore" ? t.ask.working : t.ask.keep}
+          </button>
+          <button type="button" onClick={replaceAll} disabled={busy !== null} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.secondary} w-full`}>
+            {busy === "replace" ? t.ask.working : t.ask.replace}
+          </button>
+          <p className="text-[13px] text-muted">{t.ask.replaceNote}</p>
+          {errMsg && (
+            <p role="status" className="text-[13px] font-semibold text-danger-ink">
+              {errMsg}
+            </p>
+          )}
+        </section>
+      )}
+
       {step !== "welcome" && step !== "terms" && (
         <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-line bg-bg/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
           <button type="button" onClick={() => save(back(state, env))} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.ghost} shrink-0`}>
@@ -257,7 +372,8 @@ export function OnboardingWizard() {
           {step === "summary" && (
             <button
               type="button"
-              onClick={() => save(completeTour(advance(state, ctx, now(), env), now()))}
+              disabled={busy !== null || !!ask}
+              onClick={() => void finish(true)}
               className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.secondary} shrink-0 px-3`}
             >
               {t.skipTour}
@@ -266,10 +382,10 @@ export function OnboardingWizard() {
           {step !== "connection" && step !== "protect" && step !== "install" && (
             <button
               type="button"
-              disabled={!canContinue(step, ctx)}
+              disabled={!canContinue(step, ctx) || busy !== null || (step === "summary" && !!ask)}
               onClick={() => {
-                next();
-                if (step === "summary") tour.start();
+                if (step === "summary") void finish(false);
+                else next();
               }}
               className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} flex-1`}
             >
@@ -287,30 +403,17 @@ export function OnboardingWizard() {
  * Ambil data server; bila onboarding di server selesai, wizard dilewati (gate menampilkan disclaimer bila perlu).
  */
 function ConnectButton({ onDone }: { onDone: (path: string) => void }) {
-  const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const t = useT(ONBOARDING).wizard;
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/status", { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<Availability>) : null))
-      .then((s) => alive && setAvailable(!!s?.sync))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-  if (!available) return null;
 
   const connect = async () => {
     setBusy(true);
     setMsg(null);
-    const meta = await syncNow();
-    const decision = connectDecision(parseOnboardingState(readStored(PREF_KEYS.onboarding) ?? ""));
+    const r = await probeServer();
+    if (r === "restorable" && (await restoreAndFinish())) return onDone("/");
     setBusy(false);
-    if (decision !== "no-data") return onDone("/");
-    setMsg(meta.state === "ok" ? t.noServerData : t.fetchFailed);
+    setMsg(r === "empty" ? t.noServerData : t.fetchFailed);
   };
 
   return (
@@ -327,13 +430,12 @@ function ConnectButton({ onDone }: { onDone: (path: string) => void }) {
   );
 }
 
-function ImportButton({ onFile }: { onFile: (f: File) => void }) {
+function ImportButton({ onFile, label }: { onFile: (f: File) => void; label: string }) {
   const ref = useRef<HTMLInputElement>(null);
-  const t = useT(ONBOARDING).wizard;
   return (
     <>
       <button type="button" onClick={() => ref.current?.click()} className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.secondary} w-full`}>
-        {t.importBackup}
+        {label}
       </button>
       <input
         ref={ref}

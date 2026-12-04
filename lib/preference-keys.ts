@@ -40,6 +40,8 @@ export const PREF_KEYS = {
   programDraft: "hybrid-athlete.program-draft",
   /** Notice: program di perangkat ini dinonaktifkan karena perangkat lain mengaktifkan program lain (1.4.0, per perangkat). */
   programSwitchNotice: "hybrid-athlete.program-switch-notice",
+  /** Notice di Profil: data dipulihkan dari perangkat lain (1.4.1, per perangkat, tidak disinkron). */
+  restoredNotice: "hybrid-athlete.restored-notice",
 } as const;
 
 /**

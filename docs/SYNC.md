@@ -79,6 +79,12 @@ Aturan log:
 - Sejak 0.16 aplikasi terbuka offline (service worker, docs/ARCHITECTURE.md "Offline"): log ST, mode latihan, check-in, dan program tetap ditulis ke perangkat; banner "Sedang offline" memberi tahu. `/api/sync` tidak pernah di-cache.
 - Offline atau gagal: perubahan ditandai "belum terkirim" di perangkat dan dicoba lagi pada pemicu berikutnya. Tidak ada data lokal yang dibuang karena gagal kirim.
 
+### Perangkat baru: tarik sebelum dorong (1.4.1)
+- **Perangkat yang onboarding-nya belum selesai tidak pernah menulis ke server**, dan sinkron latar tidak menerapkan data server ke perangkat itu. Isian wizard setengah jadi tidak pernah menimpa data perangkat lain, dan kemajuan wizard di tengah jalan tidak disinkron antar perangkat.
+- Perangkat baru hanya menarik lewat pemulihan sengaja: gate (sinkron aktif), kartu "Profilmu ditemukan", atau **Sambungkan perangkat ini**. Server dibaca dulu tanpa menerapkan (`probe`), dan hanya data nyata yang dihitung (onboarding selesai, atau log/PR/sesi/check-in/program berisi, atau profil bernama; Setting saja tidak, karena selalu terisi nilai bawaan).
+- Setelah menarik, perangkat dianggap mapan dan aturan sinkron biasa berlaku (merge per bagian, `rev`/`epoch`).
+- **Ganti data di semua perangkat** (`POST /api/sync/replace`): hanya lewat sandi + sesi, validasi 9 bagian dengan parser yang sama dengan POST, **snapshot "Sebelum data diganti" diambil dulu** (bila snapshot gagal, tidak ada yang diganti), lalu semua bagian ditulis dengan `epoch` naik sehingga perangkat lain menerima data baru persis. Onboarding digabung dengan yang ada di server supaya versi disclaimer tidak mundur.
+
 ### Cadangan otomatis
 - Sekali sehari (saat sinkron pertama hari itu, WIB), server menyimpan snapshot seluruh bagian. Simpan 7 snapshot terakhir.
 - Setting › Data & cadangan: **Riwayat cadangan** (tanggal + ringkasan jumlah log) dengan tombol **Pulihkan**. Memulihkan membuat snapshot dari keadaan saat ini dulu, supaya bisa dibatalkan.
@@ -93,7 +99,7 @@ Aturan log:
 
 - Langkah 4 "Amankan deploy" bertambah: status sandi aplikasi (terpasang/belum) dan status database (terpasang/belum). Keduanya dibaca dari endpoint status server yang hanya mengembalikan boolean.
 - Panduan memasang: Vercel › Storage/Marketplace › Upstash Redis › hubungkan ke project; isi `APP_PASSCODE` dan `SESSION_SECRET`; redeploy.
-- Langkah 1 "Selamat datang" bertambah tombol **Sambungkan perangkat ini**: bila sinkron aktif dan data server sudah ada, ambil semua data, lalu lewati wizard. Disclaimer tetap tampil bila versinya belum disetujui di data server.
+- Langkah 1 "Selamat datang" bertambah tombol **Sambungkan perangkat ini**: bila sinkron aktif dan data server sudah ada, ambil semua data, lalu lewati wizard. Sejak 1.4.1 gate sudah melakukannya sendiri di browser baru, tanpa menunggu tombol ini ([ONBOARDING.md](ONBOARDING.md) §6). Disclaimer tetap tampil bila versinya belum disetujui di data server.
 - Pertama kali sinkron diaktifkan dengan data lokal yang sudah ada dan server masih kosong: unggah data lokal. Bila server dan lokal sama-sama berisi: gabungkan per aturan merge, dan buat snapshot dulu.
 
 ## 6. Bagian D: CI

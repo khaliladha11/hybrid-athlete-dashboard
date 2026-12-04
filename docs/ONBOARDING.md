@@ -183,6 +183,14 @@ type OnboardingState = {
   - Belum ada state onboarding **dan** sudah ada data lama (log/Setting/program) → buat state `migrated: true`, `completedAt` = sekarang, tapi tetap tampilkan **langkah 2 saja** satu kali.
   - Belum ada state dan tidak ada data → ke `/onboarding`.
   - `termsVersion` < `TERMS_VERSION` → tampilkan langkah 2 saja.
+- **Browser atau perangkat baru (1.4.1):** status onboarding hanya ada di perangkat, jadi browser baru kosong walau datanya ada di perangkat lain. Gate tidak lagi langsung ke wizard:
+  - **Sinkron aktif** (sandi + database; layout meneruskan boolean ke gate): selama bertanya tampil skeleton ("Memeriksa data di server"), bukan wizard. Server dibaca tanpa menerapkan apa pun (`GET /api/sync`, batas 4 detik).
+    - Server berisi data nyata (onboarding selesai, atau log/PR/sesi/check-in/program berisi, atau profil bernama): ambil semua data, tandai onboarding selesai (`migrated` bila server tidak membawa onboarding selesai), tampilkan hanya disclaimer bila `TERMS_VERSION` server lebih lama, lalu Profil dengan catatan tenang "Data dipulihkan dari perangkat lain" (bisa ditutup, per perangkat, tidak disinkron).
+    - Server kosong: wizard biasa. Server tidak terjangkau: wizard biasa dengan "Tidak bisa menghubungi server untuk memeriksa datamu" dan **Coba lagi** di langkah 1.
+  - **Sinkron tidak aktif:** langkah 1 menjelaskan bahwa data tersimpan di perangkat lain, bukan di server, dengan dua pilihan setara **Impor cadangan dari perangkat lain** dan **Aktifkan sinkron** (tautan panduan), lalu **Mulai dari awal**. Wizard tidak disembunyikan.
+  - **Di tengah wizard:** bila sinkron aktif, server ditanya lagi saat wizard dibuka, tiap pindah langkah (termasuk sesudah koneksi), dan saat tab terlihat lagi. Bila data ditemukan, kartu **Profilmu ditemukan** menawarkan **Pulihkan dan lewati pengaturan** (utama) atau **Lanjut tanpa memulihkan**.
+  - **Menyelesaikan wizard dengan sengaja saat server sudah berisi data:** ditanya sekali di ringkasan. **Pakai data yang sudah ada** (bawaan) memulihkan dari server; **Ganti data di semua perangkat** mengambil snapshot server dulu ("Sebelum data diganti", bisa dipulihkan di Setting › Riwayat cadangan), lalu mengganti. Aturan penulisan ada di [SYNC.md](SYNC.md) §4.
+  - Aturan pengguna lama (0.11) dan kenaikan `TERMS_VERSION` tidak berubah.
 - Rute `/onboarding` tanpa BottomNav. Rute lain dan struktur 5 tab tidak berubah.
 
 ### Header Profil

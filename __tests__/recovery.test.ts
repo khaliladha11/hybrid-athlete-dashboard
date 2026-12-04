@@ -83,7 +83,9 @@ function device(store: SyncStore, initial: Partial<PartData> = {}) {
   };
 }
 
-const FULL: Partial<PartData> = { profile: { name: "Atlet Uji" }, log: [log("a"), log("b")], sessions: [session], checkins: [checkin], prs: [pr], program: '{"race":"hm"}' };
+/** Onboarding selesai: perangkat mapan boleh menulis (1.4.1). */
+const DONE = { version: 1 as const, currentStep: "summary" as const, completed: ["welcome" as const], skipped: [], termsVersion: 2, completedAt: "2026-01-01T00:00:00.000Z" };
+const FULL: Partial<PartData> = { onboarding: DONE, profile: { name: "Atlet Uji" }, log: [log("a"), log("b")], sessions: [session], checkins: [checkin], prs: [pr], program: '{"race":"hm"}' };
 
 describe("skenario 1 · HP hilang, pindah ke perangkat baru", () => {
   it("perangkat baru kosong mengambil semua bagian; data server tidak tertimpa", async () => {
@@ -93,7 +95,7 @@ describe("skenario 1 · HP hilang, pindah ke perangkat baru", () => {
     const before = await store.readAll();
 
     const baru = device(store);
-    await syncOnce(baru.io); // "Sambungkan perangkat ini" = aktivasi pertama
+    await syncOnce(baru.io, { restore: true }); // "Sambungkan perangkat ini" = pulihkan sadar
     expect(baru.local.profile).toEqual({ name: "Atlet Uji" });
     expect(baru.local.log.map((e) => e.id).sort()).toEqual(["a", "b"]);
     expect(baru.local.sessions).toEqual([session]);
@@ -110,7 +112,7 @@ describe("skenario 2 · data browser terhapus", () => {
     const store = memorySyncStore();
     await syncOnce(device(store, FULL).io);
     const terhapus = device(store); // localStorage & meta sinkron ikut hilang
-    await syncOnce(terhapus.io);
+    await syncOnce(terhapus.io, { restore: true });
     expect(terhapus.local.log).toHaveLength(2);
     expect(terhapus.local.checkins).toEqual([checkin]);
   });
