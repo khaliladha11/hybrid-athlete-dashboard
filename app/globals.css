@@ -637,3 +637,40 @@ body {
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
+
+/* Profil desktop (1.5.0). Urutan DOM sama dengan ponsel; penempatan lewat area grid saat lebar kontainer >= 56rem (~900px).
+   Kolom "week" mencakup baris side1, side2, dan satu baris 1fr (pengisi) supaya tinggi kartu minggu tidak melebarkan baris kartu kanan. */
+.profile-wrap {
+  container-type: inline-size;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.profile-grid > * {
+  min-width: 0;
+}
+@container (min-width: 56rem) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(18.75rem, 1fr);
+    grid-template-areas:
+      "top top"
+      "coach coach"
+      "week side1"
+      "week side2"
+      "week ."
+      "cal prog"
+      "link link";
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    align-items: start;
+  }
+  .pg-top { grid-area: top; }
+  .pg-coach { grid-area: coach; }
+  .pg-side1 { grid-area: side1; }
+  .pg-side2 { grid-area: side2; }
+  .pg-week { grid-area: week; }
+  .pg-cal { grid-area: cal; }
+  .pg-prog { grid-area: prog; }
+  .pg-link { grid-area: link; }
+}

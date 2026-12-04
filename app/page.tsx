@@ -39,30 +39,39 @@ export default async function ProfilePage() {
       : null;
 
   return (
-    <div className="space-y-4">
-      <SnapshotTime at={new Date().toISOString()} />
-      <ProfileHeader />
-      <RestoredNotice />
+    // Desktop (lebar kontainer >= 56rem): grid dua kolom bernama (lihat .profile-grid di globals.css). Urutan DOM = urutan ponsel.
+    <div className="profile-wrap">
+    <div className="profile-grid">
+      <div className="pg-top grid grid-cols-[minmax(0,1fr)] gap-4 empty:hidden">
+        <SnapshotTime at={new Date().toISOString()} />
+        <ProfileHeader today={today} />
+        <RestoredNotice />
 
-      {/* Ringkasan minggu program (0.13): hanya bila ada program aktif di perangkat ini. */}
-      <ProgramWeekSummary activities={activities.ok ? activities.data : []} oldest={oldest} today={today} />
+        {/* Ringkasan minggu program (0.13): hanya bila ada program aktif di perangkat ini. */}
+        <ProgramWeekSummary activities={activities.ok ? activities.data : []} oldest={oldest} today={today} />
 
-      {/* Saran update zona (0.13.2): hanya bila dua hasil lomba menunjukkan kebugaran naik. */}
-      <ZoneOffer today={today} />
+        {/* Saran update zona (0.13.2): hanya bila dua hasil lomba menunjukkan kebugaran naik. */}
+        <ZoneOffer today={today} />
 
-      {/* Ringkasan bulan lalu (0.15.2): tanggal 1–7, sekali per bulan. */}
-      <MonthlyProfileCard today={today} />
+        {/* Ringkasan bulan lalu (0.15.2): tanggal 1–7, sekali per bulan. */}
+        <MonthlyProfileCard today={today} />
+      </div>
 
       {/* Check-in harian (0.15.2): sekali per hari, opsional; hanya menurunkan saran. */}
-      <CheckinCard today={today} />
+      <div className="pg-side2 empty:hidden">
+        <CheckinCard today={today} />
+      </div>
 
+      <div className="pg-coach empty:hidden">
       <ProfileCoach
         advice={[...readinessAdvice(readiness, locale), ...(activities.ok ? weeklyAdvice(activities.data, today, [], locale) : [])]}
         activities={activities.ok ? activities.data : []}
         oldest={oldest}
         today={today}
       />
+      </div>
 
+      <div className="pg-side1 empty:hidden">
       <WellnessCard
         result={wellness}
         today={today}
@@ -80,6 +89,8 @@ export default async function ProfilePage() {
             : undefined
         }
       />
+      </div>
+      <div className="pg-week empty:hidden">
       {activities.ok ? (
         <WeekCard activities={activities.data} today={today} />
       ) : (
@@ -87,6 +98,8 @@ export default async function ProfilePage() {
           <ErrorState error={activities.error} compact />
         </Card>
       )}
+      </div>
+      <div className="pg-cal empty:hidden">
       {activities.ok ? (
         <ActivityCalendar activities={activities.data} today={today} oldest={oldest} />
       ) : (
@@ -94,10 +107,14 @@ export default async function ProfilePage() {
           <ErrorState error={activities.error} compact />
         </Card>
       )}
+      </div>
+      <div className="pg-prog empty:hidden">
       <TargetsCard />
-      <Link href="/setting" className={`${BUTTON.base} ${BUTTON.secondary} w-full`}>
+      </div>
+      <Link href="/setting" className={`${BUTTON.base} ${BUTTON.secondary} pg-link w-full`}>
         {t.toSetting}
       </Link>
+    </div>
     </div>
   );
 }
