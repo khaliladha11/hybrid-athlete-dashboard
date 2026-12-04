@@ -44,14 +44,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function seedStorage(port, base) {
   let targets;
-  for (let i = 0; i < 50 && !targets; i++) {
+  // Chrome di runner CI kadang lambat siap: tunggu sampai 30 detik, bukan 10.
+  for (let i = 0; i < 150 && !targets; i++) {
     try {
       targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     } catch {
       await sleep(200);
     }
   }
+  if (!targets) throw new Error(`Chrome tidak menjawab di port ${port} dalam 30 detik (peluncuran gagal atau terlalu lambat).`);
   const page = targets.find((t) => t.type === "page");
+  if (!page) throw new Error("Chrome terbuka tanpa tab halaman.");
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
   let id = 0;
@@ -86,7 +89,7 @@ async function main() {
   if (!browser) throw new Error("Chrome/Edge tidak ditemukan. Isi CHROME_PATH.");
   const port = 9333;
   const profile = mkdtempSync(join(tmpdir(), "ha-lh-"));
-  const chrome = spawn(browser, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(browser, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: ["ignore", "ignore", "inherit"] });
   const results = [];
   try {
     await seedStorage(port, base);
