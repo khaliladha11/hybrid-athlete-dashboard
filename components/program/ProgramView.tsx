@@ -96,9 +96,14 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
   }, [program, showStatus, current, plan.sessions, plan.results]);
 
   return (
-    <div className="space-y-4">
-      <SwitchNotice plan={plan} today={today} />
-      {!showDetail && (
+    <div className="@container">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @[56rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @[56rem]:items-start">
+      <div className="contents @[56rem]:col-span-full @[56rem]:grid @[56rem]:gap-4">
+        <Slot o={0}>
+          <SwitchNotice plan={plan} today={today} />
+        </Slot>
+        <Slot o={1}>
+          {!showDetail && (
         <Card title={ts.active.none} tour="program-target">
           <p className="text-[14px] text-ink">{ts.active.noneBody}</p>
           <Link href="/program/baru" className={`${BUTTON.base} ${BUTTON.lg} ${BUTTON.primary} mt-4 w-full`}>
@@ -106,11 +111,15 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
           </Link>
         </Card>
       )}
-
-      {showDetail && program && (
-        <>
-          {plan.saved && postRaceOffer(program, athlete.raceResults, today) && <PostRaceOffer program={program} />}
-          <Card
+        </Slot>
+        <Slot o={2}>
+          {showDetail && program && (
+            <>{plan.saved && postRaceOffer(program, athlete.raceResults, today) && <PostRaceOffer program={program} />}</>
+          )}
+        </Slot>
+        <Slot o={3}>
+          {showDetail && program && (
+            <Card
             tour="program-target"
             title={programName(settings)}
             action={<span className={pillClasses(current ? "success" : "danger")}>{current ? t.week(current, program.weeks.length) : today < startDate ? t.notStarted : t.finished}</span>}
@@ -151,18 +160,13 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
               </div>
             )}
           </Card>
-
-          {plan.status === "aktif" && <TargetForm key={programIdOf(settings)} plan={plan} />}
-
-          {initial && (
-            <Card title={ts.active.assessment}>
-              <AssessmentView a={initial} race={settings.race} />
-            </Card>
           )}
-
-          <PlanOverviewChart title={ts.active.cycle} rows={weekRows(program)} raceDate={program.raceDate} current={current || undefined} done={doneWeeks} />
-
-          {currentWeek && (
+        </Slot>
+      </div>
+      <div className="contents @[56rem]:grid @[56rem]:content-start @[56rem]:gap-4">
+        <Slot o={7}>
+          {showDetail && program && (
+            <>{currentWeek && (
             <div id="minggu-ini" className="scroll-mt-4">
               <Card
                 title={t.thisWeek(PHASE_LABEL[currentWeek.phase])}
@@ -178,11 +182,12 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
                 <InsightLink />
               </Card>
             </div>
+          )}</>
           )}
-
-          {!plan.loading && <PredictionCard program={program} prediction={prediction} />}
-
-          <Card title={t.allWeeks} flush className="!pb-1">
+        </Slot>
+        <Slot o={9}>
+          {showDetail && program && (
+            <Card title={t.allWeeks} flush className="!pb-1">
             <ul className="divide-y divide-line">
               {program.weeks.map((w) => (
                 <li key={w.index}>
@@ -217,8 +222,11 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
               ))}
             </ul>
           </Card>
-
-          {plan.archived.some((a) => a.sessions.length > 0) && showStatus && (
+          )}
+        </Slot>
+        <Slot o={10}>
+          {showDetail && program && (
+            <>{plan.archived.some((a) => a.sessions.length > 0) && showStatus && (
             <Card title={t.previous} flush className="!pb-1">
               <ul className="divide-y divide-line">
                 {plan.archived.filter((a) => a.sessions.length > 0).reverse().map((a) => {
@@ -254,15 +262,47 @@ export function ProgramView({ today, activities, oldest, longAdjust }: { today: 
                 })}
               </ul>
             </Card>
+          )}</>
           )}
-
-          <Card title={t.strength}>
+        </Slot>
+      </div>
+      <div className="contents @[56rem]:grid @[56rem]:content-start @[56rem]:gap-4">
+        <Slot o={4}>
+          {showDetail && program && (
+            <>{plan.status === "aktif" && <TargetForm key={programIdOf(settings)} plan={plan} />}</>
+          )}
+        </Slot>
+        <Slot o={5}>
+          {showDetail && program && (
+            <>{initial && (
+            <Card title={ts.active.assessment}>
+              <AssessmentView a={initial} race={settings.race} />
+            </Card>
+          )}</>
+          )}
+        </Slot>
+        <Slot o={6}>
+          {showDetail && program && (
+            <PlanOverviewChart title={ts.active.cycle} rows={weekRows(program)} raceDate={program.raceDate} current={current || undefined} done={doneWeeks} />
+          )}
+        </Slot>
+        <Slot o={8}>
+          {showDetail && program && (
+            <>{!plan.loading && <PredictionCard program={program} prediction={prediction} />}</>
+          )}
+        </Slot>
+        <Slot o={11}>
+          {showDetail && program && (
+            <Card title={t.strength}>
             <p className="text-[14px] text-ink">{program.strengthNote}</p>
           </Card>
-        </>
-      )}
-
-      <ProgramList plan={plan} today={today} />
+          )}
+        </Slot>
+      </div>
+      <Slot o={12} full>
+        <ProgramList plan={plan} today={today} />
+      </Slot>
+    </div>
     </div>
   );
 }
@@ -350,6 +390,15 @@ function WeekDetail({ week, sessions, results }: { week: ProgramWeek; sessions: 
       <p className="text-[12px] text-faint">
         {t.weekFooter(week.totalKm, formatDateId(week.start, locale), formatDateId(addDays(week.start, 6), locale))}
       </p>
+    </div>
+  );
+}
+
+/** Slot grid: `order` menjaga urutan ponsel walau kolom desktop dikelompokkan lain (pembungkus kolom `display: contents` di ponsel). */
+function Slot({ o, full = false, children }: { o: number; full?: boolean; children: React.ReactNode }) {
+  return (
+    <div style={{ order: o }} className={`min-w-0 empty:hidden ${full ? "@[56rem]:col-span-full" : ""}`}>
+      {children}
     </div>
   );
 }

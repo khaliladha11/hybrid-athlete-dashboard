@@ -17,12 +17,13 @@ const BOTTOM = 34;
  * terpenuhi dan oranye redup untuk sebagian (model 0.14.3; tanpa merah, tanpa streak). Minggu jeda dan di luar
  * jangkauan data berupa label mono, bukan batang. Program panjang digeser horizontal; minggu berjalan ditandai.
  */
-export function WeeklyCompletionChart({ weeks }: { weeks: ReportWeek[] }) {
+export function WeeklyCompletionChart({ weeks, wide = false }: { weeks: ReportWeek[]; wide?: boolean }) {
   const t = useT(PROGRAM_REPORT).weeks;
   const full = weeks.filter((w) => w.total > 0 && w.done === w.total).length;
   const label = (w: ReportWeek) => (w.state === "berjalan" || w.state === "jeda" || w.state === "tanpa-data" ? t.state[w.state] : undefined);
   return (
     <ChartCard
+      wide={wide}
       title={t.title}
       summary={t.summary(weeks.length, full)}
       drawable={weeks.length > 0}
@@ -61,7 +62,8 @@ function Bars({ weeks, aria, scroll, labels }: { weeks: ReportWeek[]; aria: stri
   return (
     // Region yang bisa difokus supaya bisa digeser dengan keyboard.
     <div role="region" aria-label={scroll} tabIndex={0} className="-mx-1 overflow-x-auto px-1 pb-1 focus-visible:outline-2 focus-visible:outline-brand">
-      <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={aria} className="block">
+      {/* Lebar tambahan dipakai (maks 1,6x): minWidth menjaga geser horizontal di layar sempit. */}
+      <svg viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={aria} className="block h-auto w-full" style={{ minWidth: width, maxWidth: Math.round(width * 1.6) }}>
         <line x1={0} x2={width} y1={base} y2={base} className="stroke-line" strokeWidth={1} />
         {weeks.map((w, i) => {
           const x = PAD + i * (BAR + GAP);
