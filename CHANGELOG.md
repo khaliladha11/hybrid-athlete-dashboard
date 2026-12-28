@@ -4,6 +4,10 @@ Semua perubahan penting di project ini. Format mengikuti [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Diperbaiki
+- Aksesibilitas: nama tautan ringkasan minggu program di Profil kini memuat teks yang terlihat (WCAG 2.5.3), dan "Buka Program" ikut diterjemahkan di bahasa Inggris.
+- Pengujian: uji responsif `/onboarding` dan wizard program kini memakai data awal yang benar.
+
 ## [1.6.0] · 2026-12-04 · Layout desktop untuk semua halaman
 
 Melanjutkan 1.5.0: Strength, mode latihan, Program, Tren, Setting, onboarding, /unlock, dan overlay kini punya layout tablet dan desktop. Ponsel tidak berubah.
