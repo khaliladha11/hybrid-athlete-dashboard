@@ -118,7 +118,10 @@ test.describe("responsif semua halaman", () => {
     await expect(page).toHaveURL(/\/strength\/sesi/);
     await expectNoA11yViolations(page);
   });
+});
 
+// Terpisah dari describe di atas: `seed` hanya berlaku sekali per halaman, jadi status "selesai" dari beforeEach akan menang.
+test.describe("responsif tanpa program atau onboarding", () => {
   test("ubah ukuran: wizard program di tengah langkah menyimpan isian", async ({ page }) => {
     await seed(page, { "hybrid-athlete.schema": "2", "hybrid-athlete.program": null });
     await open(page, "/program/baru", 1440, "dark");
@@ -133,10 +136,7 @@ test.describe("responsif semua halaman", () => {
     await expect(page.getByLabel("Nama acara")).toHaveValue("Uji Half");
     expect(await noOverflow(page)).toBe(true);
   });
-});
 
-// Terpisah dari describe di atas: `seed` hanya berlaku sekali per halaman, jadi status "selesai" dari beforeEach akan menang.
-test.describe("responsif onboarding", () => {
   for (const w of WIDTHS)
     for (const scheme of SCHEMES)
       test(`/onboarding ${w}px ${scheme}: kartu terpusat tanpa sidebar`, async ({ page }) => {
