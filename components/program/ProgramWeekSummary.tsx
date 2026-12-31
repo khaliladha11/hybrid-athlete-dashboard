@@ -41,12 +41,14 @@ export function ProgramWeekSummary({ activities, oldest, today }: { activities: 
       <Link
         href="/program#minggu-ini"
         className="pressable flex min-h-12 items-center gap-3 rounded-inner px-2 py-1.5 hover:bg-subtle"
-        aria-label={`Program ${program.spec.label}: ${parts.join(", ")}${countdown ? `, ${countdown}` : ""}. Buka Program`}
       >
         <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand" />
+        {/* Tanpa aria-label: nama tautan selalu memuat teks yang terlihat (WCAG 2.5.3). */}
         <span className="min-w-0 flex-1">
+          <span className="sr-only">{`Program ${program.spec.label}: `}</span>
           <span className="t-label tabular block text-ink">{parts.join(" · ")}</span>
           {countdown && <span className="t-label tabular mt-1 block">{countdown}</span>}
+          <span className="sr-only">{`. ${PROGRAM_LIB[locale].summary.open}`}</span>
         </span>
         <span aria-hidden className="text-[13px] text-faint">
           ›

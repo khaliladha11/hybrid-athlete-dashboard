@@ -64,14 +64,19 @@ test.describe("responsif semua halaman", () => {
         }
         await expectNoA11yViolations(page);
       });
-      test(`/onboarding ${w}px ${scheme}: kartu terpusat tanpa sidebar`, async ({ page }) => {
-        await seed(page, { "hybrid-athlete.onboarding.v1": null });
-        await open(page, "/onboarding", w, scheme);
-        await expect(page.getByRole("navigation", { name: "Navigasi utama" })).toHaveCount(0);
-        expect(await noOverflow(page)).toBe(true);
-        await expectNoA11yViolations(page);
-      });
     }
+
+  for (const [lang, action] of [["id", "Buka Program"], ["en", "Open Program"]] as const)
+    test(`ringkasan program (${lang}): nama tautan memuat teks yang terlihat`, async ({ page }) => {
+      await open(page, "/", 375, "dark");
+      if (lang === "en") await page.getByRole("button", { name: "Ganti bahasa ke English" }).click();
+      const link = page.getByRole("link", { name: action });
+      await expect(link).toHaveCount(1);
+      const visible = (await link.locator(".t-label").allTextContents()).join(" ");
+      expect(visible).toContain(" · ");
+      await expect(link).toHaveAccessibleName(new RegExp(`^Program Half Marathon: ${visible.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      await expectNoA11yViolations(page);
+    });
 
   test("ubah ukuran: sheet gerakan tetap terbuka, jadi panel di 1440 dan sheet bawah di 375, fokus kembali", async ({ page }) => {
     await open(page, "/strength", 1440, "dark");
@@ -113,7 +118,10 @@ test.describe("responsif semua halaman", () => {
     await expect(page).toHaveURL(/\/strength\/sesi/);
     await expectNoA11yViolations(page);
   });
+});
 
+// Terpisah dari describe di atas: `seed` hanya berlaku sekali per halaman, jadi status "selesai" dari beforeEach akan menang.
+test.describe("responsif tanpa program atau onboarding", () => {
   test("ubah ukuran: wizard program di tengah langkah menyimpan isian", async ({ page }) => {
     await seed(page, { "hybrid-athlete.schema": "2", "hybrid-athlete.program": null });
     await open(page, "/program/baru", 1440, "dark");
@@ -128,4 +136,15 @@ test.describe("responsif semua halaman", () => {
     await expect(page.getByLabel("Nama acara")).toHaveValue("Uji Half");
     expect(await noOverflow(page)).toBe(true);
   });
+
+  for (const w of WIDTHS)
+    for (const scheme of SCHEMES)
+      test(`/onboarding ${w}px ${scheme}: kartu terpusat tanpa sidebar`, async ({ page }) => {
+        await seed(page, { "hybrid-athlete.onboarding.v1": null });
+        await open(page, "/onboarding", w, scheme);
+        await expect(page).toHaveURL(/\/onboarding$/);
+        await expect(page.getByRole("navigation", { name: "Navigasi utama" })).toHaveCount(0);
+        expect(await noOverflow(page)).toBe(true);
+        await expectNoA11yViolations(page);
+      });
 });

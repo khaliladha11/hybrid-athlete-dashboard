@@ -49,7 +49,7 @@ export const PROGRAM_LIB = dict(
       shoes: "Pakai sepatu yang sudah dipakai latihan, bukan sepatu baru.",
       food: "Makan dan minum yang sudah biasa. Hindari menu baru di hari lomba.",
     },
-    summary: { week: (i: number, n: number) => `Minggu ${i}/${n}`, sessions: (done: number, total: number) => `${done}/${total} sesi` },
+    summary: { week: (i: number, n: number) => `Minggu ${i}/${n}`, sessions: (done: number, total: number) => `${done}/${total} sesi`, open: "Buka Program" },
   },
   {
     day: { Senin: "Monday", Selasa: "Tuesday", Rabu: "Wednesday", Kamis: "Thursday", Jumat: "Friday", Sabtu: "Saturday", Minggu: "Sunday" },
@@ -95,7 +95,7 @@ export const PROGRAM_LIB = dict(
       shoes: "Wear shoes you have trained in, not new ones.",
       food: "Eat and drink what you are used to. Avoid new food on race day.",
     },
-    summary: { week: (i, n) => `Week ${i}/${n}`, sessions: (done, total) => `${done}/${total} ${total === 1 ? "session" : "sessions"}` },
+    summary: { week: (i, n) => `Week ${i}/${n}`, sessions: (done, total) => `${done}/${total} ${total === 1 ? "session" : "sessions"}`, open: "Open Program" },
   },
 );
 
